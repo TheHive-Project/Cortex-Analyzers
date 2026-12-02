@@ -21,8 +21,7 @@ DETECTIONS = (
     ("cdn", "CDN", "info"),
     ("bot", "Bot", "info"),
 )
-# Without a key, once a free key's full answers for the day are spent, or past the organization's
-# overage cap, these flags are absent or null, which must not read as a clean address.
+# Without a key these flags are absent, which must not read as a clean address.
 KEYED_FLAGS = ("hosting", "cdn", "resproxy", "dcproxy", "mobproxy", "pubproxy", "bot")
 
 
@@ -77,6 +76,11 @@ class VPNDetectionAnalyzer(Analyzer):
         data = self.lookup(str(ip))
         if data.get("is_bogon"):
             self.error(f"VPNDetection reports {ip} as a bogon: a private or reserved address.")
+        if data.get("cap_reached") is True:
+            # The basics leave out is_vpn and the keyed flags, which would read as a clean address.
+            self.error(
+                "VPNDetection answered with the basics only: the organization's lookups with every field are used."
+            )
         data["partial"] = any(data.get(f"is_{flag}") is None for flag in KEYED_FLAGS)
         self.report(data)
 

@@ -4,7 +4,7 @@ Check an IP address with [VPNDetection](https://vpndetection.io): whether it is 
 
 No API key is needed ([terms](https://vpndetection.io/terms#no-key)): without one the analyzer reports the VPN, relay and Tor flags, the country, the ASN and the reverse DNS hostname. An API key, set as `key`, adds the proxy, hosting, CDN and bot flags, the providers, the region and city, the organization the address is registered to and its abuse contact. It is sent in the `Authorization` header, never in the URL. Private and reserved addresses are not looked up.
 
-The short report shows one taxonomy per detection, `suspicious` for a VPN, relay, Tor node or proxy and `info` for hosting, CDN and bots, each valued with its provider, or `VPNDetection:Detection="None"` when nothing is detected. Without a key that reads `None (partial)`, since the keyed flags were not checked, and the raw report's `partial` is `true`.
+The short report shows one taxonomy per detection, `suspicious` for a VPN, relay, Tor node or proxy and `info` for hosting, CDN and bots, each valued with its provider, or `VPNDetection:Detection="None"` when nothing is detected. Without a key that reads `None (partial)`, since the keyed flags were not checked, and the raw report's `partial` is `true`. A key whose organization has used its lookups with every field gets only the basics, without the VPN flag, so the job fails rather than report them.
 
 The raw report is the API's JSON answer plus `partial`, e.g. for a Tor node without a key:
 
