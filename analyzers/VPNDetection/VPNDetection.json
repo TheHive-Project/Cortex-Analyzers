@@ -11,7 +11,7 @@
   "configurationItems": [
     {
       "name": "key",
-      "description": "Optional VPNDetection API key: adds the proxy, hosting and CDN flags, the providers, the city, the organization and the abuse contact",
+      "description": "Optional VPNDetection API key: a paid one adds the proxy, hosting and CDN flags, the providers, the city, the organization and the abuse contact",
       "type": "string",
       "multi": false,
       "required": false

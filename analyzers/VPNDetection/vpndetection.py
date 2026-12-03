@@ -79,7 +79,7 @@ class VPNDetectionAnalyzer(Analyzer):
         if data.get("cap_reached") is True:
             # The basics leave out is_vpn and the keyed flags, which would read as a clean address.
             self.error(
-                "VPNDetection answered with the basics only: the organization's lookups with every field are used."
+                "VPNDetection answered with the basics only: the organization's quota is used."
             )
         data["partial"] = any(data.get(f"is_{flag}") is None for flag in KEYED_FLAGS)
         self.report(data)
