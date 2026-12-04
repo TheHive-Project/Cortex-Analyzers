@@ -1,5 +1,14 @@
 # Changelog
 
+## [3.10.6](https://github.com/TheHive-Project/Cortex-Analyzers/tree/3.10.6) (2026-12-04)
+
+[Full Changelog](https://github.com/TheHive-Project/Cortex-Analyzers/compare/3.10.5...3.10.6)
+
+**Merged pull requests:**
+
+- Lookyloo analyzer -  fix failure when categories config is left empty [\#1559](https://github.com/TheHive-Project/Cortex-Analyzers/pull/1559) ([nusantara-self](https://github.com/nusantara-self))
+- Bump setuptools from 84.0.0 to 84.1.0 in /analyzers/Cylance [\#1556](https://github.com/TheHive-Project/Cortex-Analyzers/pull/1556) ([dependabot[bot]](https://github.com/apps/dependabot))
+
 ## [3.10.5](https://github.com/TheHive-Project/Cortex-Analyzers/tree/3.10.5) (2026-11-19)
 
 [Full Changelog](https://github.com/TheHive-Project/Cortex-Analyzers/compare/3.10.4...3.10.5)
@@ -205,7 +214,7 @@
 **Merged pull requests:**
 
 - Changes to prediction responses [\#1452](https://github.com/TheHive-Project/Cortex-Analyzers/pull/1452) ([marvinuku](https://github.com/marvinuku))
-- \[ANY.RUN Analyzers update\] Update and improve Sandbox analyzers, add TI Lookup analyzer [\#1449](https://github.com/TheHive-Project/Cortex-Analyzers/pull/1449) ([semayellow](https://github.com/semayellow))
+- \[ANY.RUN Analyzers update\] Update and improve Sandbox analyzers, add TI Lookup analyzer [\#1449](https://github.com/TheHive-Project/Cortex-Analyzers/pull/1449) ([pro-100-bro](https://github.com/pro-100-bro))
 
 ## [3.8.3](https://github.com/TheHive-Project/Cortex-Analyzers/tree/3.8.3) (2026-05-06)
 
