@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.10.7](https://github.com/TheHive-Project/Cortex-Analyzers/tree/3.10.7) (2026-12-04)
+
+[Full Changelog](https://github.com/TheHive-Project/Cortex-Analyzers/compare/3.10.6...3.10.7)
+
+**Merged pull requests:**
+
+- Bump pylookyloo to 1.43.2 [\#1566](https://github.com/TheHive-Project/Cortex-Analyzers/pull/1566) ([nusantara-self](https://github.com/nusantara-self))
+
 ## [3.10.6](https://github.com/TheHive-Project/Cortex-Analyzers/tree/3.10.6) (2026-12-04)
 
 [Full Changelog](https://github.com/TheHive-Project/Cortex-Analyzers/compare/3.10.5...3.10.6)
