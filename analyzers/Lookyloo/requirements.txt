@@ -1,2 +1,2 @@
-pylookyloo==1.41.1
+pylookyloo==1.43.2
 cortexutils==2.2.1
