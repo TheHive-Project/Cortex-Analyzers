@@ -8,7 +8,8 @@ API_URL = "https://api.vpndetection.io/"
 TIMEOUT = 10
 USER_AGENT = "cortex-analyzers-vpndetection/1.0"
 
-# Detections in the order the report shows them. The first three are answered without a key.
+# Detections in the order the report shows them. Without a key, relay and Tor are always answered and the VPN flag
+# only on a caller's first lookups; a free key keeps it, and the rest need a paid key.
 DETECTIONS = (
     ("vpn", "VPN", "suspicious"),
     ("relay", "Relay", "suspicious"),
@@ -21,8 +22,8 @@ DETECTIONS = (
     ("cdn", "CDN", "info"),
     ("bot", "Bot", "info"),
 )
-# Without a key these flags are absent, which must not read as a clean address.
-KEYED_FLAGS = ("hosting", "cdn", "resproxy", "dcproxy", "mobproxy", "pubproxy", "bot")
+# Flags an answer may leave out, which must not read as a clean address.
+UNCHECKED_FLAGS = ("vpn", "hosting", "cdn", "resproxy", "dcproxy", "mobproxy", "pubproxy", "bot")
 
 
 class VPNDetectionAnalyzer(Analyzer):
@@ -81,7 +82,7 @@ class VPNDetectionAnalyzer(Analyzer):
             self.error(
                 "VPNDetection answered with the basics only: the organization's quota is used."
             )
-        data["partial"] = any(data.get(f"is_{flag}") is None for flag in KEYED_FLAGS)
+        data["partial"] = any(data.get(f"is_{flag}") is None for flag in UNCHECKED_FLAGS)
         self.report(data)
 
 
