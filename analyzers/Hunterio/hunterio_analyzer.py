@@ -74,7 +74,11 @@ class Hunterio(Analyzer):
                                 )
                                 break
                 else:
-                    firstResponse["errors"] = firstResponse.json().get("errors", [])
+                    self.error(
+                        "Hunter.io returned {}: {}".format(
+                            req.status_code, req.json().get("errors", [])
+                        )
+                    )
 
                 self.report(firstResponse)
             except Exception as e:
