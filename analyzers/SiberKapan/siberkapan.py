@@ -1,11 +1,25 @@
 #!/usr/bin/env python3
 # encoding: utf-8
 
+from urllib.parse import urlsplit
+
 import requests
 from cortexutils.analyzer import Analyzer
 
 USER_AGENT = "cortex-analyzer-siberkapan/1.0"
 SOURCE_LABELS = {"siberkapan": "SiberKapan detection", "usom": "USOM (Turkish national CERT)"}
+
+
+def url_hostname(url):
+    """Extract the hostname of a URL locally. Only the hostname is sent to SiberKapan."""
+    value = url.strip()
+    if "://" not in value:
+        value = "//" + value
+    try:
+        hostname = urlsplit(value).hostname
+    except ValueError:
+        return None
+    return hostname.rstrip(".").lower() if hostname else None
 
 
 class SiberKapan(Analyzer):
@@ -58,7 +72,13 @@ class SiberKapan(Analyzer):
             self.error("No observable value provided")
         if self.data_type == "ip":
             self.report(self._lookup_ip(value))
-        elif self.data_type in ("domain", "fqdn", "url"):
+        elif self.data_type == "url":
+            # Never send the full URL: it can hold credentials or tokens.
+            hostname = url_hostname(value)
+            if not hostname:
+                self.error(f"Could not extract a hostname from {value}")
+            self.report(self._lookup_domain(hostname))
+        elif self.data_type in ("domain", "fqdn"):
             self.report(self._lookup_domain(value))
         else:
             self.notSupported()

@@ -6,7 +6,7 @@ Looks up an observable in [SiberKapan](https://siberkapan.org), a threat intelli
 
 - `ip` - IP reputation from SiberKapan's own sensors (honeypots, Fail2ban, nginx and web sensors)
 - `domain`, `fqdn` - phishing and malware domain records
-- `url` - the host of the URL is looked up as a domain
+- `url` - the hostname of the URL is extracted locally and looked up as a domain. Only the hostname is sent, never the path, query string or credentials of the URL.
 
 ## Data Sources
 
