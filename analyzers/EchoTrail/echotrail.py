@@ -41,14 +41,14 @@ class EchoTrailAnalyzer(Analyzer):
         Analyzer.__init__(self)
         self.api_key = self.get_param(
             'config.key', None, "Missing API Key")
-        self.api_root = "https://api.echotrail.io/v1/private"
+        self.api_root = "https://api.echotrail.io/v1"
 
         self.session = requests.Session()
         self.session.verify = True
         self.session.proxies = self.get_param('config.proxy', None)
         self.session.headers.update({
             'Accept': 'application/json',
-            'X-Api-key': self.api_key
+            'Authorization': f'Bearer {self.api_key}'
         })
 
     def _check_for_api_errors(self, response: requests.Response,
@@ -57,10 +57,9 @@ class EchoTrailAnalyzer(Analyzer):
         if response.status_code != good_status_code:
             message = None
             try:
-                response_dict = response.json()
-                if 'message' in response_dict:
-                    message = "{} {}".format(
-                        error_prefix, response_dict['message'])
+                error = response.json().get('error')
+                if isinstance(error, dict) and 'message' in error:
+                    message = "{} {}".format(error_prefix, error['message'])
             except requests.exceptions.JSONDecodeError:
                 pass
 
@@ -70,9 +69,11 @@ class EchoTrailAnalyzer(Analyzer):
             self.error(message)
 
     def get_insights(self, search_term: str) -> InsightResult:
-        url = f"{self.api_root}/insights/{search_term}"
+        url = f"{self.api_root}/process/{search_term}"
         try:
             response = self.session.get(url)
+            if response.status_code == 404:
+                return {'message': f"No data found for {search_term}"}
             self._check_for_api_errors(response)
             return response.json()
         except requests.RequestException as e:
@@ -82,13 +83,14 @@ class EchoTrailAnalyzer(Analyzer):
         """Build taxonomies from the report data to give an IOC count"""
         taxonomies = []
         namespace = "EchoTrail"
-        keys = ["rank", "host_prev", "eps"]
+        keys = ["category", "publisher"]
         level = "info"
+        classification = full_report.get('classification') or full_report
         for k in keys:
-            if k not in full_report:
+            if k not in classification:
                 continue
             taxonomies.append(
-                self.build_taxonomy(level, namespace, k, full_report[k]))
+                self.build_taxonomy(level, namespace, k, classification[k]))
         return {"taxonomies": taxonomies}
 
     def run(self):
