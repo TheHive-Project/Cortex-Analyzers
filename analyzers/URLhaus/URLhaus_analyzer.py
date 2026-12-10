@@ -40,7 +40,7 @@ class URLhausAnalyzer(Analyzer):
         namespace = "URLhaus"
 
         if raw['query_status'] == 'no_results' \
-        or raw['query_status'] == 'ok' and raw['md5_hash'] == None and raw['sha256_hash'] == None:
+        or self.data_type == 'hash' and raw['query_status'] == 'ok' and raw['md5_hash'] == None and raw['sha256_hash'] == None:
             taxonomies.append(self.build_taxonomy(
                 'info',
                 namespace,
