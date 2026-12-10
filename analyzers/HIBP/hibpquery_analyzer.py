@@ -66,7 +66,7 @@ class HIBPQueryAnalyzer(Analyzer):
                     self.error('API Access error: %s' % _query.text)
 
                 # recursive call after waiting
-                time.sleep(retry_after)
+                time.sleep(int(retry_after))
                 return self.hibp_query(data)
             else:
                 self.error('API Access error: %s' % _query.text)
