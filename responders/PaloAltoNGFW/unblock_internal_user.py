@@ -13,7 +13,7 @@ class Unblock_user(Responder):
         self.hostname_PaloAltoNGFW = self.get_param('config.Hostname_PaloAltoNGFW')
         self.User_PaloAltoNGFW = self.get_param('config.User_PaloAltoNGFW')
         self.Password_PaloAltoNGFW = self.get_param('config.Password_PaloAltoNGFW')
-        self.name_security_rule = self.get_param('config.Security_rule_for_unblock_internal_user','TheHive Block internal user')
+        self.name_security_rule = self.get_param('config.Security_rule_for_block_internal_user','TheHive Block internal user')
         self.TheHive_instance = self.get_param('config.TheHive_instance')
         self.TheHive_API_key = self.get_param('config.TheHive_API_key', 'YOUR_KEY_HERE')
         self.api = TheHiveApi(self.TheHive_instance, self.TheHive_API_key)
