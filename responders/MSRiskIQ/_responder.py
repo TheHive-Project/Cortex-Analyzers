@@ -13,7 +13,7 @@ class RiskIQIlluminate(Responder):
         self._username = self.get_param('config.username', None, 'RiskIQ Illuminate username is missing')
         self._api_key = self.get_param('config.api_key', None, 'RiskIQ Illuminate api_key is missing')
         self._service_name = self.get_param('config.service', None, 'Service name is required')
-        self._project_visibility = self.get_param('config.project_visiblity','analyst')
+        self._project_visibility = self.get_param('config.project_visibility','analyst')
         self._project_prefix = self.get_param('config.project_prefix', 'Hive:')
         self._thehive_artifact_tag = self.get_param('config.thehive_artifact_tag',None)
         self._riq_artifact_tag = self.get_param('config.riq_artifact_tag',None)
