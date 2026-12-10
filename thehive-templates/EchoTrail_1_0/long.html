@@ -49,22 +49,25 @@
 
     <div class="panel-body" ng-if="content.matched">
       <dl class="dl-horizontal">
-        <dt>Execution Rank</dt>
-        <dd>{{content.rank}}</dd>
-        <dt>Host Prevalence</dt>
-        <dd>{{content.host_prev}}%</dd>
-        <dt>EchoTrail Prev. Score</dt>
-        <dd>{{content.eps}} (100 = most common, 0 = least common)</dd>
-        <dt>Description</dt>
-        <dd>
-          <p>{{content.description}}</p>
-          <p>{{content.intel}}</p>
+        <dt>Category</dt>
+        <dd>{{content.classification.category || content.category}}</dd>
+        <dt>Publisher</dt>
+        <dd>{{content.classification.publisher || content.publisher}}</dd>
+        <dt ng-if="content.executions.total">Executions</dt>
+        <dd ng-if="content.executions.total">{{content.executions.total}}</dd>
+        <dt ng-if="content.most_common_parent">Most Common Parent</dt>
+        <dd ng-if="content.most_common_parent">
+          {{content.most_common_parent.name}}
+          ({{content.most_common_parent.share_pct}}%,
+          {{content.most_common_parent.verdict}})
         </dd>
+        <dt>Description</dt>
+        <dd>{{content.description}}</dd>
       </dl>
       <hr />
 
       <div class="report-list-container">
-        <div class="report-list" ng-if="content.paths.length > 0">
+        <div class="report-list" ng-if="content.paths.top.length > 0">
           <table>
             <thead>
               <tr>
@@ -73,16 +76,16 @@
               </tr>
             </thead>
             <tbody>
-              <tr class="striped-row" ng-repeat="item in content.paths">
-                <td>{{item[0]}}</td>
-                <td>{{item[1]}}%</td>
+              <tr class="striped-row" ng-repeat="item in content.paths.top">
+                <td>{{item.path}}</td>
+                <td>{{item.percentage}}%</td>
               </tr>
             </tbody>
           </table>
         </div>
         <!-- end of paths listing -->
 
-        <div class="report-list" ng-if="content.parents.length > 0">
+        <div class="report-list" ng-if="content.parents.top.length > 0">
           <table>
             <thead>
               <tr>
@@ -91,52 +94,52 @@
               </tr>
             </thead>
             <tbody>
-              <tr class="striped-row" ng-repeat="item in content.parents">
-                <td>{{item[0]}}</td>
-                <td>{{item[1]}}%</td>
+              <tr class="striped-row" ng-repeat="item in content.parents.top">
+                <td>{{item.name}}</td>
+                <td>{{item.percentage}}%</td>
               </tr>
             </tbody>
           </table>
         </div>
         <!-- end of parents listing -->
 
-        <div class="report-list" ng-if="content.children.length > 0">
+        <div class="report-list" ng-if="content.children.top.length > 0">
           <table>
             <thead>
               <tr>
                 <th>Child Processes</th>
-                <th>Prevalence</th>
+                <th>Executions</th>
               </tr>
             </thead>
             <tbody>
-              <tr class="striped-row" ng-repeat="item in content.children">
-                <td>{{item[0]}}</td>
-                <td>{{item[1]}}%</td>
+              <tr class="striped-row" ng-repeat="item in content.children.top">
+                <td>{{item.name}}</td>
+                <td>{{item.count}}</td>
               </tr>
             </tbody>
           </table>
         </div>
         <!-- end of children listing -->
 
-        <div class="report-list" ng-if="content.grandparents.length > 0">
+        <div class="report-list" ng-if="content.grandparents.top.length > 0">
           <table>
             <thead>
               <tr>
                 <th>Grandparent Processes</th>
-                <th>Prevalence</th>
+                <th>Executions</th>
               </tr>
             </thead>
             <tbody>
-              <tr class="striped-row" ng-repeat="item in content.grandparents">
-                <td>{{item[0]}}</td>
-                <td>{{item[1]}}%</td>
+              <tr class="striped-row" ng-repeat="item in content.grandparents.top">
+                <td>{{item.name}}</td>
+                <td>{{item.count}}</td>
               </tr>
             </tbody>
           </table>
         </div>
         <!-- end of grandparents listing -->
 
-        <div class="report-list" ng-if="content.hashes.length > 0">
+        <div class="report-list" ng-if="content.hashes.top.length > 0">
           <table>
             <thead>
               <tr>
@@ -145,9 +148,9 @@
               </tr>
             </thead>
             <tbody>
-              <tr class="striped-row" ng-repeat="item in content.hashes">
-                <td>{{item[0]}}</td>
-                <td>{{item[1]}}%</td>
+              <tr class="striped-row" ng-repeat="item in content.hashes.top">
+                <td>{{item.sha256}}</td>
+                <td>{{item.percentage}}%</td>
               </tr>
             </tbody>
           </table>
@@ -158,14 +161,14 @@
           <table>
             <thead>
               <tr>
-                <th>Network Ports</th>
-                <th>Prevalence</th>
+                <th>Network Destinations</th>
+                <th>Count</th>
               </tr>
             </thead>
             <tbody>
               <tr class="striped-row" ng-repeat="item in content.network">
-                <td>{{item[0]}}</td>
-                <td>{{item[1]}}%</td>
+                <td>{{item.dst}}:{{item.port}}/{{item.proto}}</td>
+                <td>{{item.count}}</td>
               </tr>
             </tbody>
           </table>
