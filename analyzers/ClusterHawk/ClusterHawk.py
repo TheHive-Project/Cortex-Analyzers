@@ -3,467 +3,269 @@
 
 import ipaddress
 import time
-from typing import Any, Dict, List, Optional
 
 import requests
 from cortexutils.analyzer import Analyzer
+
+# A job in one of these is still on its way; every other status is final.
+ACTIVE_STATUSES = ("pending", "enriching", "ready_for_gpu", "running")
+ATTEMPTS = 5
+
+# Cluster ids that name no trained cluster.
+FITS_NO_CLUSTER, HONEYPOT, NEVER_ANALYZED = -1, -2, -3
+SENTINEL_NAMES = {
+    FITS_NO_CLUSTER: "Fits no cluster",
+    HONEYPOT: "Honeypot",
+    NEVER_ANALYZED: "Never analyzed",
+}
+
+def is_public(ip):
+    """Whether ClusterHawk takes the address: publicly routable, as its API checks it."""
+    try:
+        address = ipaddress.ip_address(ip)
+    except ValueError:
+        return False
+    if isinstance(address, ipaddress.IPv6Address) and address.ipv4_mapped is not None:
+        address = address.ipv4_mapped
+    return address.is_global and not (address.is_multicast or address.is_reserved)
+
+
+def same_ip(a, b):
+    try:
+        return ipaddress.ip_address(str(a).strip()) == ipaddress.ip_address(b)
+    except ValueError:
+        return False
+
+
+def retry_seconds(value):
+    try:
+        return max(1, int(value))
+    except (TypeError, ValueError):
+        return 5
+
+
+def error_text(response):
+    """The API's error envelope as one line, with the request id support asks for."""
+    try:
+        body = response.json()
+    except ValueError:
+        body = None
+    body = body if isinstance(body, dict) else {}
+    error = body.get("error") or {}
+    message = error.get("message") or body.get("message") or response.reason
+    text = "ClusterHawk answered HTTP {}: {}".format(response.status_code, message)
+    fields = [
+        "{}: {}".format(e.get("field"), e.get("message"))
+        for e in body.get("errors") or []
+        if isinstance(e, dict)
+    ]
+    if fields:
+        text += " ({})".format("; ".join(fields))
+    request_id = (error.get("details") or {}).get("request_id") or (body.get("meta") or {}).get(
+        "request_id"
+    )
+    if request_id:
+        text += ". Request id: {}".format(request_id)
+    return text
+
+
+def cluster_text(cluster, names):
+    if cluster is None:
+        return "No cluster"
+    if cluster in SENTINEL_NAMES:
+        return SENTINEL_NAMES[cluster]
+    name = names.get(str(cluster))
+    return "{} (cluster {})".format(name, cluster) if name else "Cluster {}".format(cluster)
+
+
+def confidence_text(cluster, confidence):
+    if cluster == HONEYPOT:
+        return "Kept out"
+    if cluster == NEVER_ANALYZED or confidence is None:
+        return "-"
+    return "{:.1f}%".format(confidence * 100)
+
+
+def kind_case(row):
+    """The row's kind, with an out_of_distribution row narrowed to its cause when one is told."""
+    kind = row.get("kind")
+    if kind != "out_of_distribution":
+        return kind
+    cluster = row.get("predicted_cluster")
+    if cluster is None:
+        return "not_placed"
+    caveats = (row.get("explanation") or {}).get("caveats") or []
+    for cause in ("like_noise_hosts", "spread_scores"):
+        if cause in caveats:
+            return cause
+    return "like_noise_hosts" if cluster == FITS_NO_CLUSTER else kind
+
+
+def reasons_to_note(row):
+    """The row's degraded reasons, without those that only describe how a placed host was read
+    when the row names no cluster."""
+    reasons = row.get("degraded_reasons") or []
+    cluster = row.get("predicted_cluster")
+    if row.get("kind") == "no_input_features":
+        return []
+    if isinstance(cluster, int) and cluster not in SENTINEL_NAMES:
+        return reasons
+    return [r for r in reasons if r not in ("oov", "missing_excess")]
 
 
 class ClusterHawkAnalyzer(Analyzer):
     def __init__(self):
         Analyzer.__init__(self)
-
-        # Configuration
-        self.api_key = self.get_param("config.api_key", None, "API key is required")
-        self.base_url = self.get_param(
-            "config.base_url", "https://clusterhawk.chawkr.com"
-        )
+        api_key = self.get_param("config.api_key", None, "Missing ClusterHawk API key")
         self.model_name = self.get_param(
-            "config.model_name", None, "Model name is required"
+            "config.model_name", None, "Missing ClusterHawk model name"
         )
-        self.check_quota = self.get_param("config.check_quota", True)
+        base_url = self.get_param("config.base_url", "https://clusterhawk.chawkr.com")
+        self.api_url = base_url.rstrip("/") + "/api/v1/public"
+        self.job_name = self.get_param("config.job_name", "Cortex Analysis")
         self.timeout = self.get_param("config.timeout", 30)
         self.poll_interval = self.get_param("config.poll_interval", 10)
-        self.job_name = self.get_param("config.job_name", "Cortex Analysis")
+        self.session = requests.Session()
+        self.session.headers["X-API-Key"] = api_key
 
-        # API headers
-        self.headers = {"X-API-Key": self.api_key, "Content-Type": "application/json"}
-
-        # Validate configuration
-        if not self.api_key:
-            self.error("API key is required")
-        if not self.model_name:
-            self.error("Model name is required")
-
-    def check_concurrent_quota(self) -> bool:
-        """Check if concurrent job quota allows new job submission"""
-        if not self.check_quota:
-            return True
-
-        try:
-            url = f"{self.base_url}/api/v1/public/quota/concurrent-jobs"
-            response = requests.get(url, headers=self.headers, timeout=30)
-
-            if response.status_code == 200:
-                quota_data = response.json()
-                if quota_data.get("success"):
-                    quota_info = quota_data["quota"]
-                    can_submit = quota_info.get("can_submit", False)
-
-                    self.info(
-                        f"Quota check: {quota_info['current_usage']}/{quota_info['max_concurrent']} jobs used"
-                    )
-                    self.info(f"Available slots: {quota_info['available']}")
-
-                    if not can_submit:
-                        self.error(
-                            f"Cannot submit job - concurrent quota limit reached. "
-                            f"Current usage: {quota_info['current_usage']}/{quota_info['max_concurrent']}"
-                        )
-                        return False
-
-                    return True
-                else:
-                    self.warning(
-                        "Could not parse quota information, proceeding with submission"
-                    )
-                    return True
-            else:
-                self.warning(
-                    f"Quota check failed with status {response.status_code}, proceeding with submission"
-                )
-                return True
-
-        except Exception as e:
-            self.warning(f"Quota check failed: {str(e)}, proceeding with submission")
-            return True
-
-    def submit_prediction_job(self, ip_addresses: List[str]) -> Optional[str]:
-        """Submit a prediction job to ClusterHawk API"""
-        try:
-            url = f"{self.base_url}/api/v1/public/predict"
-
-            payload = {
-                "model_name": self.model_name,
-                "ip_addresses": ip_addresses,
-                "job_name": f"{self.job_name} - {int(time.time())}",
-            }
-
-            self.info(
-                f"Submitting prediction job for {len(ip_addresses)} IP addresses using model '{self.model_name}'"
-            )
-
-            response = requests.post(
-                url, headers=self.headers, json=payload, timeout=30
-            )
-
-            if response.status_code in (200, 202):
-                result = response.json()
-                if result.get("success"):
-                    job_id = result.get("job_id") or result.get("data", {}).get(
-                        "job_id"
-                    )
-                    self.info(f"Prediction job submitted successfully: {job_id}")
-                    return job_id
-                else:
-                    self.error(
-                        f"Prediction job submission failed: {result.get('message', 'Unknown error')}"
-                    )
-                    return None
-            else:
-                try:
-                    error_data = response.json()
-                    error_msg = error_data.get("error", {}).get(
-                        "message", f"HTTP {response.status_code}"
-                    )
-                except (ValueError, KeyError, AttributeError):
-                    error_msg = f"HTTP {response.status_code}: {response.text}"
-
-                self.error(f"Prediction job submission failed: {error_msg}")
-                return None
-
-        except Exception as e:
-            self.error(f"Failed to submit prediction job: {str(e)}")
-            return None
-
-    def monitor_job_status(self, job_id: str) -> bool:
-        """Monitor job status until completion"""
-        start_time = time.time()
-        max_wait = self.timeout * 60
-
-        self.info(f"Monitoring job {job_id} (timeout: {self.timeout}m)")
-
-        while time.time() - start_time < max_wait:
+    def request(self, method, path, **kwargs):
+        """Send a request, and send it again after a 429 or a 503, or after a network error on a
+        read. A submit that fails on the network is not sent again, since the job may already
+        exist. Any other error ends the analysis with the API's message."""
+        response = None
+        for attempt in range(ATTEMPTS):
             try:
-                url = f"{self.base_url}/api/v1/public/jobs/{job_id}/status"
-                response = requests.get(url, headers=self.headers, timeout=30)
-
-                if response.status_code == 200:
-                    status_data = response.json()
-
-                    if isinstance(status_data, dict) and isinstance(
-                        status_data.get("data"), dict
-                    ):
-                        status_data = status_data["data"]
-
-                    if isinstance(status_data, dict):
-                        status = status_data.get("status", "unknown").lower()
-                        progress = status_data.get("progress", 0) or 0
-                    else:
-                        status = str(status_data).lower()
-                        progress = 0
-
-                    self.info(f"Job status: {status} (progress: {progress:.1f}%)")
-
-                    if status == "completed":
-                        self.info("Job completed successfully")
-                        return True
-                    elif status == "failed":
-                        error_msg = (
-                            status_data.get("error_message", "Unknown error")
-                            if isinstance(status_data, dict)
-                            else "Job failed"
-                        )
-                        self.error(f"Job failed: {error_msg}")
-                        return False
-                    elif status in ["running", "pending", "processing"]:
-                        # Job still processing, wait and check again
-                        time.sleep(self.poll_interval)
-                    else:
-                        self.warning(f"Unknown job status: {status}")
-                        time.sleep(self.poll_interval)
-                else:
-                    self.warning(
-                        f"Status check failed with status {response.status_code}"
-                    )
-                    time.sleep(self.poll_interval)
-
-            except Exception as e:
-                self.warning(f"Status check failed: {str(e)}")
-                time.sleep(self.poll_interval)
-
-        self.error(f"Job monitoring timed out after {max_wait} seconds")
-        return False
-
-    def get_job_results(self, job_id: str) -> Optional[Dict[str, Any]]:
-        """Get results from completed job"""
-        try:
-            url = f"{self.base_url}/api/v1/public/jobs/{job_id}/results"
-            response = requests.get(url, headers=self.headers, timeout=30)
-
-            if response.status_code == 200:
-                results = response.json()
-                if results.get("success"):
-                    self.info("Job results retrieved successfully")
-                    return results
-                else:
-                    self.error("Failed to retrieve job results")
-                    return None
-            else:
-                try:
-                    error_data = response.json()
-                    error_msg = error_data.get("error", {}).get(
-                        "message", f"HTTP {response.status_code}"
-                    )
-                except (ValueError, KeyError, AttributeError):
-                    error_msg = f"HTTP {response.status_code}: {response.text}"
-
-                self.error(f"Failed to get job results: {error_msg}")
-                return None
-
-        except Exception as e:
-            self.error(f"Failed to retrieve job results: {str(e)}")
-            return None
-
-    def process_prediction_results(self, results: Dict[str, Any]) -> Dict[str, Any]:
-        """Process and format prediction results for Cortex"""
-        try:
-            prediction_data = results.get("results", {}).get("prediction", {})
-            predictions = prediction_data.get("predictions", [])
-
-            if not predictions:
-                return {
-                    "summary": "No predictions available",
-                    "predictions": [],
-                    "total_analyzed": 0,
-                }
-
-            has_cluster_descriptions = any(
-                "primary_characteristic" in pred and "key_indicators" in pred
-                for pred in predictions
-            )
-
-            kind_distribution: Dict[str, int] = {
-                "confident_match": 0,
-                "ambiguous_diffuse": 0,
-                "ambiguous_split": 0,
-                "out_of_distribution": 0,
-                "unknown": 0,
-            }
-
-            processed_predictions: List[Dict[str, Any]] = []
-            cluster_summary: Dict[str, Dict[str, Any]] = {}
-
-            for pred in predictions:
-                ip = pred.get("ip", "unknown")
-                cluster = pred.get("predicted_cluster")
-                confidence = pred.get("confidence")
-                kind = pred.get("kind") or "unknown"
-                top1_minus_top2 = pred.get("top1_minus_top2")
-                effective_n = pred.get("effective_n")
-                candidates = pred.get("candidates") or []
-                label = pred.get("label")
-                is_ood = cluster is None or kind == "out_of_distribution"
-                cluster_key = "Out of distribution" if is_ood else f"Cluster {cluster}"
-
-                if cluster_key not in cluster_summary:
-                    cluster_info: Dict[str, Any] = {
-                        "count": 0,
-                        "_confidence_sum": 0.0,
-                        "_confidence_count": 0,
-                        "avg_confidence": 0.0,
-                        "ips": [],
-                        "is_ood": is_ood,
-                    }
-
-                    if "primary_characteristic" in pred:
-                        cluster_info["description"] = pred.get(
-                            "primary_characteristic", ""
-                        )
-                        cluster_info["indicators"] = pred.get("key_indicators", "")
-
-                    cluster_summary[cluster_key] = cluster_info
-
-                bucket = cluster_summary[cluster_key]
-                bucket["count"] += 1
-                bucket["ips"].append(ip)
-                if isinstance(confidence, (int, float)):
-                    bucket["_confidence_sum"] += float(confidence)
-                    bucket["_confidence_count"] += 1
-
-                if kind in kind_distribution:
-                    kind_distribution[kind] += 1
-                else:
-                    kind_distribution["unknown"] += 1
-
-                processed_pred: Dict[str, Any] = {
-                    "ip": ip,
-                    "cluster": cluster,
-                    "confidence": (
-                        round(float(confidence), 3)
-                        if isinstance(confidence, (int, float))
-                        else None
-                    ),
-                    "kind": kind,
-                    "top1_minus_top2": (
-                        round(float(top1_minus_top2), 3)
-                        if isinstance(top1_minus_top2, (int, float))
-                        else None
-                    ),
-                    "effective_n": (
-                        round(float(effective_n), 2)
-                        if isinstance(effective_n, (int, float))
-                        else None
-                    ),
-                    "candidates": [
-                        {
-                            "cluster_id": c.get("cluster_id"),
-                            "confidence": round(float(c.get("confidence", 0.0)), 3),
-                        }
-                        for c in candidates
-                        if isinstance(c, dict)
-                    ],
-                }
-                if label is not None:
-                    processed_pred["label"] = label
-                if "primary_characteristic" in pred:
-                    processed_pred["cluster_description"] = pred.get(
-                        "primary_characteristic", ""
-                    )
-                    processed_pred["cluster_indicators"] = pred.get(
-                        "key_indicators", ""
-                    )
-
-                processed_predictions.append(processed_pred)
-
-            for bucket in cluster_summary.values():
-                conf_count = bucket.pop("_confidence_count", 0)
-                conf_sum = bucket.pop("_confidence_sum", 0.0)
-                bucket["avg_confidence"] = (
-                    round(conf_sum / conf_count, 3) if conf_count else None
+                response = self.session.request(
+                    method, self.api_url + path, timeout=60, **kwargs
                 )
+            except (requests.ConnectionError, requests.Timeout):
+                response = None
+                if method != "GET":
+                    break
+                time.sleep(2**attempt)
+                continue
+            retry_after = response.headers.get("Retry-After")
+            if response.status_code in (429, 503):
+                time.sleep(retry_seconds(retry_after))
+                continue
+            if response.status_code >= 400:
+                self.error(error_text(response))
+            return response.json()
+        if response is None:
+            self.error("Could not reach ClusterHawk at {}".format(self.api_url))
+        self.error(error_text(response))
 
-            kind_distribution = {k: v for k, v in kind_distribution.items() if v > 0}
+    def wait_for(self, job_id):
+        deadline = time.time() + self.timeout * 60
+        while True:
+            status = self.request("GET", "/jobs/{}/status".format(job_id))
+            state = status.get("status")
+            if state == "completed":
+                return status
+            if state not in ACTIVE_STATUSES:
+                reason = status.get("error_message") or status.get("status_message")
+                self.error(
+                    "ClusterHawk job {} ended with status {}{}".format(
+                        job_id, state, ": {}".format(reason) if reason else ""
+                    )
+                )
+            if time.time() >= deadline:
+                self.error(
+                    "ClusterHawk job {} is still {} after {} minutes. It keeps running, and its "
+                    "results will be in ClusterHawk when it completes.".format(
+                        job_id, state, self.timeout
+                    )
+                )
+            time.sleep(self.poll_interval)
 
-            result = {
-                "summary": {
-                    "total_analyzed": len(predictions),
-                    "clusters_found": sum(
-                        1 for k in cluster_summary if k != "Out of distribution"
-                    ),
-                    "model_used": self.model_name,
-                    "job_id": results.get("job_id", "unknown"),
-                    "has_cluster_descriptions": has_cluster_descriptions,
-                    "is_prebuilt_model": bool(
-                        results.get("results", {})
-                        .get("model_info", {})
-                        .get("is_prebuilt")
-                    ),
-                    "kind_distribution": kind_distribution,
-                },
-                "cluster_summary": cluster_summary,
-                "predictions": processed_predictions,
-                "raw_results": prediction_data,
-            }
+    def build_report(self, ip, job_id, status, results):
+        block = (results.get("results") or {}).get("prediction") or {}
+        row = next(
+            (r for r in block.get("predictions") or [] if same_ip(r.get("ip"), ip)), None
+        )
+        if row is None:
+            self.error("ClusterHawk job {} completed without a row for {}".format(job_id, ip))
 
-            result["taxonomies"] = self._create_taxonomies(result)
-
-            return result
-
-        except Exception as e:
-            self.error(f"Failed to process prediction results: {str(e)}")
-            return {
-                "summary": "Error processing results",
-                "error": str(e),
-                "predictions": [],
-            }
-
-    _KIND_TO_LEVEL = {
-        "confident_match": "malicious",
-        "ambiguous_split": "suspicious",
-        "ambiguous_diffuse": "suspicious",
-        "out_of_distribution": "info",
-    }
-
-    def _create_taxonomies(self, processed: Dict[str, Any]):
-        tx = []
-        preds = processed.get("predictions") or []
-        if not preds:
-            return tx
-
-        for p in preds:
-            kind = p.get("kind") or "unknown"
-            level = self._KIND_TO_LEVEL.get(kind, "info")
-            cluster = p.get("cluster")
-            confidence = p.get("confidence")
-
-            if cluster is not None:
-                if kind == "confident_match":
-                    predicate = "Cluster"
-                else:
-                    predicate = f"Cluster ({kind.replace('_', ' ')})"
-                if isinstance(confidence, (int, float)):
-                    value = f"{cluster} ({float(confidence):.2f})"
-                else:
-                    value = str(cluster)
-            else:
-                predicate = "Kind"
-                value = kind.replace("_", " ")
-
-            tx.append(
+        names = block.get("cluster_current_names") or {}
+        cluster = row.get("predicted_cluster")
+        case = kind_case(row)
+        descriptions = block.get("cluster_descriptions") or {}
+        described = (descriptions.get("clusters") or {}).get(str(cluster))
+        explanation = row.get("explanation") or {}
+        return {
+            "job_id": job_id,
+            "model_name": status.get("model_name"),
+            "pipeline_type": results.get("pipeline_type"),
+            "completed_at": results.get("completed_at"),
+            "kind_case": case,
+            "cluster_text": cluster_text(cluster, names),
+            "cluster_tag": (
+                None
+                if cluster is None
+                else names.get(str(cluster)) or SENTINEL_NAMES.get(cluster) or str(cluster)
+            ),
+            "confidence_text": confidence_text(cluster, row.get("confidence")),
+            "candidates": [
                 {
-                    "namespace": "Clusterhawk",
-                    "predicate": predicate,
-                    "value": value,
-                    "level": level,
+                    "cluster_text": cluster_text(c.get("cluster_id"), names),
+                    "confidence_text": confidence_text(c.get("cluster_id"), c.get("confidence")),
                 }
-            )
-        return tx
+                for c in row.get("candidates") or []
+            ],
+            "cluster_description": (
+                dict(described, training_date=descriptions.get("training_date"))
+                if described
+                else None
+            ),
+            "notes": reasons_to_note(row),
+            "model_marks": block.get("model_marks") or {},
+            "signals": [
+                {
+                    "cluster_text": cluster_text(c.get("cluster_id"), names),
+                    "toward": c.get("toward") or [],
+                    "away": c.get("away") or [],
+                }
+                for c in explanation.get("candidates") or []
+            ],
+            "prediction": row,
+        }
 
-    def summary(self, report):
-        """
-        Provide taxonomies for the Cortex tile.
-        """
-        taxonomies = report.get("taxonomies")
-        if not taxonomies:
-            taxonomies = self._create_taxonomies(report or {})
-        return {"taxonomies": taxonomies}
+    def summary(self, raw):
+        if raw["cluster_tag"] is None:
+            return {"taxonomies": []}
+        tag = self.build_taxonomy("info", "ClusterHawk", "Cluster", raw["cluster_tag"])
+        return {"taxonomies": [tag]}
+
+    def artifacts(self, raw):
+        # The report holds the cluster's values beside the host's; extracting them would
+        # attach other hosts' data to this observable.
+        return []
 
     def run(self):
-        """
-        Main execution method
-        """
+        if self.data_type != "ip":
+            self.notSupported()
+        ip = self.get_data().strip()
+        if not is_public(ip):
+            self.error(
+                "{} is not a public IP address; ClusterHawk places public addresses".format(ip)
+            )
         try:
-            ip_address = self.get_data()
-
-            if not ip_address:
-                self.error("No IP address provided")
-                return
-
-            try:
-                ipaddress.ip_address(ip_address)
-            except ValueError:
-                self.error(f"Invalid IP address format: {ip_address}")
-                return
-
-            # Check quota if enabled
-            if not self.check_concurrent_quota():
-                self.error("Concurrent job quota exceeded")
-                return
-
-            # Submit prediction job
-            job_id = self.submit_prediction_job([ip_address])
-            if not job_id:
-                self.error("Failed to submit prediction job")
-                return
-
-            # Monitor job completion
-            if not self.monitor_job_status(job_id):
-                self.error("Job monitoring failed or timed out")
-                return
-
-            # Get results
-            results = self.get_job_results(job_id)
-            if not results:
-                self.error("Failed to retrieve job results")
-                return
-
-            # Process and return results
-            processed_results = self.process_prediction_results(results)
-            self.report(processed_results)
-
-        except Exception as e:
-            self.error(f"Analysis failed: {str(e)}")
+            job = self.request(
+                "POST",
+                "/predict",
+                json={
+                    "model_name": self.model_name,
+                    "ip_addresses": [ip],
+                    "job_name": "{} - {}".format(self.job_name, int(time.time())),
+                },
+            )
+            job_id = job["job_id"]
+            status = self.wait_for(job_id)
+            results = self.request("GET", "/jobs/{}/results".format(job_id))
+            report = self.build_report(ip, job_id, status, results)
+        except (KeyError, TypeError, ValueError) as e:
+            self.error("Unexpected answer from ClusterHawk: {!r}".format(e))
+        self.report(report)
 
 
 if __name__ == "__main__":
