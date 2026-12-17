@@ -1,6 +1,6 @@
 {
   "name": "Watcher_Check",
-  "version": "1.0",
+  "version": "1.1",
   "author": "THA-CERT // YNE",
   "url": "https://github.com/thalesgroup-cert/Watcher",
   "license": "AGPL-V3",
@@ -20,6 +20,14 @@
       "description": "API key for authenticating requests to Watcher",
       "type": "string",
       "required": true
+    },
+    {
+      "name": "verify_ssl",
+      "description": "Verify the TLS certificate of the Watcher instance. Set to false only if the instance uses a self-signed or private certificate that the Cortex host does not trust.",
+      "type": "boolean",
+      "multi": false,
+      "required": false,
+      "defaultValue": true
     }
   ]
 }
