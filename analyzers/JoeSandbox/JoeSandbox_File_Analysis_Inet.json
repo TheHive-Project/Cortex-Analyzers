@@ -1,6 +1,6 @@
 {
   "name": "JoeSandbox_File_Analysis_Inet",
-  "version": "3.0",
+  "version": "3.1",
   "author": "CERT-BDF",
   "url": "https://github.com/TheHive-Project/Cortex-Analyzers",
   "license": "AGPL-V3",
@@ -65,6 +65,14 @@
       "multi": false,
       "required": true,
       "defaultValue": false 
+	  },
+	  {
+	    "name": "verify_ssl",
+	    "description": "Verify the TLS certificate of the Joe Sandbox server. Set to false only for an on-premise instance with a self-signed or private certificate that the Cortex host does not trust.",
+	    "type": "boolean",
+	    "multi": false,
+	    "required": false,
+	    "defaultValue": true
 	  }
   ],
   "registration_required": true,

@@ -47,7 +47,9 @@ class JoeSandboxAnalyzer(Analyzer):
         self.images = self.get_param("config.images", False, None)
         self.HTML_report = self.get_param("config.HTML_report", False, None)
         self.observables = self.get_param("config.observables", False, None)
-        self.joe = JoeSandbox(apikey, self.url, verify_ssl=False, accept_tac=True)
+        # certificate checked by default; verify_ssl=false keeps the old behaviour for a self-signed instance
+        self.verify_ssl = self.get_param("config.verify_ssl", True, None)
+        self.joe = JoeSandbox(apikey, self.url, verify_ssl=self.verify_ssl, accept_tac=True)
 
     def summary(self, raw):
         taxonomies = []
