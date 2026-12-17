@@ -51,7 +51,6 @@ class GoogleThreatIntelligenceClient:
                 "x-tool": X_TOOL,
             }
             self.session = requests.Session()
-            self.session.verify = False
         except Exception:
             self.api_key = ""
             self.timeout = TIMEOUT
