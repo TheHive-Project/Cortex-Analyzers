@@ -3,4 +3,4 @@ cortexutils==2.2.1
 requests==2.34.2
 pytz==2026.3.post1
 python-dateutil==2.9.0.post0
-packaging==26.3
+packaging==26.4
