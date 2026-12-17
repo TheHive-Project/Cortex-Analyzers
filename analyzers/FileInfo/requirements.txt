@@ -8,6 +8,6 @@ git+https://github.com/AnyMaster/pehashng@10c7bc52998f4042bc89c5564c4298288af49a
 git+https://github.com/Rafiot/pdfid.git@10c10fa1a79cddc84845726ae389a54812b7116f
 oletools==0.60.2
 extract-msg==0.56.1
-IMAPClient==4.0.1
+IMAPClient==4.3.0
 git+https://github.com/SteveClement/ioc_parser.git@1d7671189ae4aeab28dcd5195c575c6845e8870a
 stringsifter==3.20230711
