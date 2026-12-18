@@ -11,8 +11,15 @@ You need an isMalicious account to use the analyzer; free accounts are available
 ([plans and quotas](https://ismalicious.com/pricing)).
 
 - `api_key` (required): the **X-API-KEY value** shown under *API credentials* on your isMalicious
-  account page, i.e. the Base64 encoding of `apiKey:apiSecret`. It is sent as
+  account page, i.e. the Base64 encoding of `apiKey:apiSecret`. Or the API key alone, with its secret
+  in `api_secret`: the analyzer then builds the Base64 itself. Either way it is sent as
   `Authorization: Bearer <value>`.
+- `api_secret` (optional): the API secret, only when `api_key` holds the API key alone. Leave it
+  empty when `api_key` is the X-API-KEY value.
+
+An `api_key` that holds the API key without its secret (and no `api_secret`) fails at once with an
+explicit error, before any call: the API refuses it on every request.
+
 - `api_url` (optional): defaults to `https://api.ismalicious.com`. Configurations that still use the
   former default, `https://ismalicious.com`, keep working.
 
@@ -42,6 +49,6 @@ You need an isMalicious account to use the analyzer; free accounts are available
 
 #### Errors
 
-A rejected key (HTTP 401), an exhausted rate limit or quota (HTTP 429) and a redirect from `api_url`
-are reported as explicit analyzer errors. Redirects are not followed, so the key is only sent to the
+A rejected key (HTTP 401, with the API's explanation), an exhausted rate limit or quota (HTTP 429)
+and a redirect from `api_url` are reported as explicit analyzer errors. Redirects are not followed, so the key is only sent to the
 configured `api_url`.

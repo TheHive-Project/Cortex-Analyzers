@@ -11,10 +11,17 @@
   "configurationItems": [
     {
       "name": "api_key",
-      "description": "isMalicious API key: the X-API-KEY value (Base64 of apiKey:apiSecret) shown under API credentials on your isMalicious account page",
+      "description": "The X-API-KEY value shown under API credentials on your isMalicious account page (Base64 of apiKey:apiSecret). Or the API key alone, with its secret in api_secret",
       "type": "string",
       "multi": false,
       "required": true
+    },
+    {
+      "name": "api_secret",
+      "description": "isMalicious API secret. Only when api_key holds the API key alone; leave empty when api_key is the X-API-KEY value",
+      "type": "string",
+      "multi": false,
+      "required": false
     },
     {
       "name": "api_url",
