@@ -1,0 +1,85 @@
+<!-- Success -->
+<div class="panel" ng-class="content.listed ? 'panel-danger' : 'panel-info'" ng-if="success">
+    <div class="panel-heading">
+        SiberKapan report for <strong>{{artifact.data | fang}}</strong>
+    </div>
+    <div class="panel-body">
+
+        <p ng-if="!content.listed">
+            <strong>{{artifact.data | fang}}</strong> is not listed in SiberKapan. Not being listed does not mean it is safe.
+        </p>
+
+        <!-- IP address -->
+        <dl class="dl-horizontal" ng-if="content.listed && content.type === 'ip'">
+            <dt>Threat score</dt>
+            <dd>{{content.score}}/100</dd>
+            <dt ng-if-start="content.noise">Background noise</dt>
+            <dd ng-if-end>
+                {{content.noise.noise_score}}/100 ({{content.noise.noise_class}}),
+                {{content.noise.sensors}} sensors, {{content.noise.ports}} ports,
+                {{content.noise.active_days}} active days in the last 90 days
+            </dd>
+            <dt ng-if-start="content.attack_types.length">Attack types</dt>
+            <dd ng-if-end>{{content.attack_types.join(', ')}}</dd>
+            <dt ng-if-start="content.sources.length">Observed by</dt>
+            <dd ng-if-end>{{content.sources.join(', ')}}</dd>
+            <dt>First seen</dt>
+            <dd>{{content.first_seen}}</dd>
+            <dt>Last seen</dt>
+            <dd>{{content.last_seen}}</dd>
+            <dt ng-if-start="content.asn">ASN</dt>
+            <dd ng-if-end>{{content.asn}} {{content.asn_org}}</dd>
+            <dt ng-if-start="content.country_code">Country</dt>
+            <dd ng-if-end>{{content.country_code}}</dd>
+            <dt ng-if-start="content.siberkapan_url">Details</dt>
+            <dd ng-if-end><a target="_blank" href="{{content.siberkapan_url}}">{{content.siberkapan_url}}</a></dd>
+        </dl>
+
+        <!-- Domain, FQDN or URL -->
+        <div ng-if="content.listed && content.type === 'domain'">
+            <p>Queried host: <strong>{{content.host | fang}}</strong></p>
+            <table class="table table-condensed table-hover">
+                <thead>
+                    <tr>
+                        <th>Indicator</th>
+                        <th>Match</th>
+                        <th>Category</th>
+                        <th>Criticality</th>
+                        <th>Source</th>
+                        <th>DNS active</th>
+                        <th>First seen</th>
+                        <th>Last seen</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr ng-repeat="m in content.matches">
+                        <td>{{m.indicator | fang}}</td>
+                        <td>{{m.match}}</td>
+                        <td>{{m.category_desc || m.category}}</td>
+                        <td>{{m.criticality_level}}</td>
+                        <td>{{m.source_label}}</td>
+                        <td>{{m.dns_active ? 'yes' : 'no'}}</td>
+                        <td>{{m.first_seen}}</td>
+                        <td>{{m.last_seen}}</td>
+                    </tr>
+                </tbody>
+            </table>
+            <p ng-if="content.reference">
+                <a target="_blank" href="{{content.reference}}">{{content.reference}}</a>
+            </p>
+        </div>
+    </div>
+</div>
+
+<!-- General error -->
+<div class="panel panel-danger" ng-if="!success">
+    <div class="panel-heading">
+        <strong>{{(artifact.data || artifact.attachment.name) | fang}}</strong>
+    </div>
+    <div class="panel-body">
+        <dl class="dl-horizontal" ng-if="content.errorMessage">
+            <dt><i class="fa fa-warning"></i> SiberKapan: </dt>
+            <dd class="wrap">{{content.errorMessage}}</dd>
+        </dl>
+    </div>
+</div>
