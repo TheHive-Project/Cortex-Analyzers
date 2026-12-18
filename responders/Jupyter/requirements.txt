@@ -1,9 +1,9 @@
 papermill==2.7.0
 jupyter==1.1.1
-nbconvert==7.17.2
+nbconvert==7.18.0
 nbformat==5.11.1
-tornado==6.6.1
-ipython==9.17.1
-ipykernel==7.3.0
+tornado==6.6.2
+ipython==9.19.1
+ipykernel==7.4.0
 cortexutils==2.2.1
-black==26.10.1
+black==26.12.0

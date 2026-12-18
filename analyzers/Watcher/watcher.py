@@ -13,6 +13,8 @@ class Watcher_Check(Analyzer):
 
         # Load URL and API key from config
         base_url = self.get_param("config.watcher_url", None, "Watcher URL is missing.")
+        # certificate checked by default; verify_ssl=false keeps the old behaviour for a self-signed instance
+        self.verify_ssl = self.get_param("config.verify_ssl", True)
         self.watcher_url = f"{base_url.rstrip('/')}/api/"
         self.watcher_api_key = self.get_param(
             "config.watcher_api_key", None, "Watcher API key is missing."
@@ -38,7 +40,7 @@ class Watcher_Check(Analyzer):
                     current_url,
                     headers=self.headers,
                     params=params if current_url == url else None,
-                    verify=False
+                    verify=self.verify_ssl
                 )
                 response.raise_for_status()
                 data = response.json()

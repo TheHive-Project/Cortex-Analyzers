@@ -11,6 +11,8 @@ class Watcher_MonitorManager(Responder):
 
         # Load URL and API key from config
         base_url = self.get_param("config.watcher_url", None, "Watcher URL is missing.")
+        # certificate checked by default; verify_ssl=false keeps the old behaviour for a self-signed instance
+        self.verify_ssl = self.get_param("config.verify_ssl", True)
         self.watcher_url = f"{base_url.rstrip('/')}/api/"
         self.watcher_api_key = self.get_param(
             "config.watcher_api_key", None, "Watcher API key is missing."
@@ -42,7 +44,7 @@ class Watcher_MonitorManager(Responder):
                     current_url,
                     headers=self.headers,
                     params=params if current_url == url else None,
-                    verify=False
+                    verify=self.verify_ssl
                 )
                 response.raise_for_status()
                 data = response.json()
@@ -185,7 +187,7 @@ class Watcher_MonitorManager(Responder):
                 f"{self.watcher_url}common/legitimate_domains/",
                 headers=self.headers,
                 json=payload,
-                verify=False,
+                verify=self.verify_ssl,
             )
             response.raise_for_status()
 
@@ -240,7 +242,7 @@ class Watcher_MonitorManager(Responder):
                 f"{self.watcher_url}common/legitimate_domains/{existing['id']}/",
                 headers=self.headers,
                 json=payload,
-                verify=False,
+                verify=self.verify_ssl,
             )
             response.raise_for_status()
 
@@ -263,7 +265,7 @@ class Watcher_MonitorManager(Responder):
             response = requests.delete(
                 f"{self.watcher_url}common/legitimate_domains/{existing['id']}/",
                 headers=self.headers,
-                verify=False,
+                verify=self.verify_ssl,
             )
             response.raise_for_status()
 
@@ -343,7 +345,7 @@ class Watcher_MonitorManager(Responder):
                 f"{self.watcher_url}site_monitoring/site/",
                 headers=self.headers,
                 json=payload,
-                verify=False,
+                verify=self.verify_ssl,
             )
             response.raise_for_status()
 
@@ -410,7 +412,7 @@ class Watcher_MonitorManager(Responder):
                 f"{self.watcher_url}site_monitoring/site/{site_id}/",
                 headers=self.headers,
                 json=payload,
-                verify=False,
+                verify=self.verify_ssl,
             )
             response.raise_for_status()
 
@@ -448,7 +450,7 @@ class Watcher_MonitorManager(Responder):
             response = requests.delete(
                 f"{self.watcher_url}site_monitoring/site/{site_id}/",
                 headers=self.headers,
-                verify=False,
+                verify=self.verify_ssl,
             )
             response.raise_for_status()
 
@@ -488,7 +490,7 @@ class Watcher_MonitorManager(Responder):
             requests.delete(
                 f"{self.watcher_url}site_monitoring/site/{site_id}/",
                 headers=self.headers,
-                verify=False,
+                verify=self.verify_ssl,
             )
         except Exception as e:
             self.error(f"Failed to remove from Website Monitoring: {str(e)}")
@@ -508,7 +510,7 @@ class Watcher_MonitorManager(Responder):
                 f"{self.watcher_url}common/legitimate_domains/",
                 headers=self.headers,
                 json=payload,
-                verify=False,
+                verify=self.verify_ssl,
             )
             response.raise_for_status()
 
@@ -550,7 +552,7 @@ class Watcher_MonitorManager(Responder):
             requests.delete(
                 f"{self.watcher_url}common/legitimate_domains/{existing['id']}/",
                 headers=self.headers,
-                verify=False,
+                verify=self.verify_ssl,
             )
         except Exception as e:
             self.error(f"Failed to remove from Legitimate Domain: {str(e)}")
@@ -571,7 +573,7 @@ class Watcher_MonitorManager(Responder):
                 f"{self.watcher_url}site_monitoring/site/",
                 headers=self.headers,
                 json=payload,
-                verify=False,
+                verify=self.verify_ssl,
             )
             response.raise_for_status()
 

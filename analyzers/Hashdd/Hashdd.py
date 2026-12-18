@@ -29,7 +29,7 @@ class HashddAnalyzer(Analyzer):
             headers = {}
         else:
             headers = {"X-API-KEY": self.hashdd_key}
-        r = requests.get("{}{}".format(self.url, data), headers=headers, verify=False)
+        r = requests.get("{}{}".format(self.url, data), headers=headers, timeout=30)
         r.raise_for_status()  # Raise exception on HTTP errors
         return r.json()
 
