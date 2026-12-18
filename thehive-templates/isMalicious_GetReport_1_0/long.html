@@ -7,11 +7,20 @@
     <dl class="dl-horizontal">
       <dt>Status</dt>
       <dd>
-        <span ng-if="content.malicious" class="label label-danger"
+        <span
+          ng-if="content.status"
+          class="label"
+          ng-class="{'malicious': 'label-danger', 'suspicious': 'label-warning', 'safe': 'label-success', 'info': 'label-info'}[content.status.level]"
+          >{{content.status.label}}</span
+        >
+        <span ng-if="!content.status && content.malicious" class="label label-danger"
           >Malicious</span
         >
-        <span ng-if="!content.malicious" class="label label-success"
-          >Clean</span
+        <span ng-if="!content.status && !content.malicious" class="label label-default"
+          >Not flagged</span
+        >
+        <span ng-if="content.recommendedAction" class="text-muted" style="margin-left: 5px"
+          >Recommended action: {{content.recommendedAction}}</span
         >
       </dd>
     </dl>
