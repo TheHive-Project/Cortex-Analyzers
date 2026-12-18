@@ -44,6 +44,14 @@ class ZscalerZIA_URLCategory(Responder):
         'io', 'co', 'uk', 'de', 'fr', 'jp', 'cn', 'au'
     }
 
+    # Registrable domains that carry content of many unrelated parties. A wildcard entry on one
+    # of them blocks far more than the page in the case. Not exhaustive.
+    SHARED_PLATFORMS = {
+        'google.com', 'googleusercontent.com', 'microsoft.com', 'live.com', 'office.com',
+        'sharepoint.com', 'windows.net', 'amazonaws.com', 'cloudfront.net', 'github.com',
+        'gitlab.com', 'dropbox.com', 'box.com', 'wordpress.com', 'notion.so', 'atlassian.net',
+    }
+
     def __init__(self):
         Responder.__init__(self)
 
@@ -220,6 +228,24 @@ class ZscalerZIA_URLCategory(Responder):
         except Exception as e:
             return False, None, f"Category name resolution failed: {str(e)}"
 
+    def _wildcard_scope(self, host):
+        """Registrable domain for a wildcard entry, or the reason to refuse one."""
+        try:
+            ipaddress.ip_address(host)
+            return None, f"'{host}' is an IP address: a wildcard entry does not apply to it"
+        except ValueError:
+            pass
+        # Private suffixes included: user.github.io or bucket.s3.amazonaws.com is one party's
+        # name, github.io or s3.amazonaws.com is everybody's.
+        parent = tldextract.extract(host, include_psl_private_domains=True).registered_domain
+        if not parent:
+            return None, (f"'{host}' is a public suffix or a shared hosting suffix, not one party's "
+                          f"domain: refusing to block it with all its subdomains")
+        if self.action_type == 'add' and not self.allow_risky_iocs and parent in self.SHARED_PLATFORMS:
+            return None, (f"'{parent}' is a shared platform: a wildcard entry would block it for the "
+                          f"whole organisation. Use the non-wildcard flavor on the exact URL")
+        return parent, None
+
     def _validate_domain(self, domain):
         if not domain:
             return False, None, "Empty domain"
@@ -233,11 +259,15 @@ class ZscalerZIA_URLCategory(Responder):
                 return False, None, f"Wildcard domains not allowed: {domain}"
             domain = '.' + domain[2:]  # Zscaler wildcard format: .example.com
             domain_to_check = domain[1:]
+            _, scope_error = self._wildcard_scope(domain_to_check)
+            if scope_error:
+                return False, None, scope_error
         elif self.allow_wildcards:
-            # Use Mozilla Public Suffix List to find the registrable domain.
-            # sub.evil.co.uk -> .evil.co.uk, xyz.app.evil.com -> .evil.com
-            extracted = tldextract.extract(domain)
-            parent = extracted.registered_domain or domain
+            # sub.evil.co.uk -> .evil.co.uk, xyz.app.evil.com -> .evil.com,
+            # page.user.github.io -> .user.github.io
+            parent, scope_error = self._wildcard_scope(domain)
+            if scope_error:
+                return False, None, scope_error
             domain = '.' + parent
             domain_to_check = parent
         else:
