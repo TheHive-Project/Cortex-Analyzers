@@ -1,0 +1,300 @@
+<style>
+    .jp-report .jp-facts { display: flex; flex-wrap: wrap; margin: 0 -5px 6px; }
+    .jp-report .jp-fact { flex: 1 1 150px; min-width: 0; margin: 0 5px 10px; padding: 8px 12px; border: 1px solid #e3e6ea; border-radius: 6px; background: #fafbfc; }
+    .jp-report .jp-fact-label { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: #777; }
+    .jp-report .jp-fact-value { font-size: 16px; font-weight: 600; word-break: break-word; }
+    .jp-report .jp-fact-sub { font-size: 12px; color: #777; }
+    .jp-report .jp-section { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #555; margin: 16px 0 6px; }
+    .jp-report .jp-section a { color: inherit; text-decoration: none; cursor: pointer; display: block; }
+    .jp-report .jp-mono { font-family: Menlo, Consolas, monospace; font-size: 12px; word-break: break-all; }
+    .jp-report .jp-none { color: #aaa; }
+    /* Label / value lists */
+    .jp-report table.jp-kv { width: 100%; table-layout: fixed; margin: 0; border-collapse: separate; border-spacing: 0; border: 1px solid #e3e6ea; border-radius: 6px; background: #fff; }
+    .jp-report table.jp-kv th { width: 160px; padding: 6px 10px 6px 12px; font-weight: normal; color: #6b7280; vertical-align: top; background: #fafbfc; border-top: 1px solid #eef0f3; border-right: 1px solid #eef0f3; }
+    .jp-report table.jp-kv td { padding: 6px 12px; word-break: break-word; border-top: 1px solid #eef0f3; }
+    .jp-report table.jp-kv tr:first-child > th, .jp-report table.jp-kv tr:first-child > td { border-top: 0; }
+    .jp-report table.jp-kv tr:first-child > th { border-top-left-radius: 5px; }
+    .jp-report table.jp-kv tr:last-child > th { border-bottom-left-radius: 5px; }
+    /* Data tables */
+    .jp-report table.jp-table { width: 100%; table-layout: fixed; margin: 0; border-collapse: separate; border-spacing: 0; border: 1px solid #e3e6ea; border-radius: 6px; background: #fff; }
+    .jp-report table.jp-table > thead > tr > th { padding: 8px 12px; background: #f4f6f8; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: #5f6b7a; text-align: left; border-bottom: 1px solid #e3e6ea; }
+    .jp-report table.jp-table > thead > tr > th:first-child { border-top-left-radius: 5px; }
+    .jp-report table.jp-table > thead > tr > th:last-child { border-top-right-radius: 5px; }
+    .jp-report table.jp-table > tbody > tr > td { padding: 9px 12px; vertical-align: top; word-break: break-word; border-top: 1px solid #eef0f3; }
+    .jp-report table.jp-table > tbody > tr:first-child > td { border-top: 0; }
+    .jp-report table.jp-table.jp-striped > tbody > tr:nth-child(even) > td { background: #fafbfc; }
+    .jp-report table.jp-table > tbody > tr:last-child > td:first-child { border-bottom-left-radius: 5px; }
+    .jp-report table.jp-table > tbody > tr:last-child > td:last-child { border-bottom-right-radius: 5px; }
+    .jp-report .jp-verdict { margin-bottom: 12px; padding: 10px 14px; border-radius: 6px; }
+    .jp-report .jp-verdict ul { margin: 6px 0 0; padding-left: 20px; }
+</style>
+
+<div class="jp-report" ng-if="success">
+
+    <!-- How the observable was matched to a computer -->
+    <div class="alert alert-warning" ng-if="content.match == 'contains'" style="margin-bottom: 10px;">
+        <i class="fa fa-exclamation-triangle"></i>
+        <strong>Partial name match.</strong>
+        No computer is named exactly <b>{{ content.hostname }}</b>.
+        {{ content.matched_total }}{{ content.matched_total_is_minimum ? '+' : '' }} computer(s) have a name containing
+        "{{ content.match_term }}"<span ng-if="content.matched_truncated">; the first {{ content.matched_shown }} are shown</span>.
+        Check that the computer below is the one in your case.
+    </div>
+    <div class="alert alert-info" ng-if="content.match == 'short-name'" style="margin-bottom: 10px;">
+        <i class="fa fa-info-circle"></i>
+        Matched on the short name <b>{{ content.match_term }}</b> (the observable is <b>{{ content.hostname }}</b>).
+    </div>
+    <div class="alert alert-warning" ng-if="content.match != 'contains' && content.matched_total > 1" style="margin-bottom: 10px;">
+        <i class="fa fa-exclamation-triangle"></i>
+        {{ content.matched_total }} computers are enrolled under this name<span ng-if="content.matched_truncated">; the first {{ content.matched_shown }} are shown</span>.
+    </div>
+
+    <div class="panel" ng-repeat="c in content.computers" ng-class="{'ok': 'panel-success', 'attention': 'panel-warning'}[c.status.state] || 'panel-default'">
+        <div class="panel-heading">
+            <strong><i class="fa fa-desktop"></i> JAMF Protect Computer Report</strong>: <b>{{ c.hostName }}</b>
+            <span class="pull-right">
+                <span class="label" ng-class="c.status.connected ? 'label-success' : (c.status.connected === false ? 'label-warning' : 'label-default')">{{ c.connectionStatus || 'Connection unknown' }}</span>
+            </span>
+        </div>
+        <div class="panel-body">
+
+            <!-- 1. Can the agent on this Mac be relied on? -->
+            <div class="alert jp-verdict" ng-class="{'ok': 'alert-success', 'attention': 'alert-warning'}[c.status.state] || 'alert-info'">
+                <strong ng-if="c.status.state == 'ok'"><i class="fa fa-check-circle"></i> The agent is connected and reporting.</strong>
+                <strong ng-if="c.status.state == 'attention'"><i class="fa fa-exclamation-triangle"></i> Read what JAMF Protect says about this Mac with care.</strong>
+                <strong ng-if="c.status.state == 'unknown'"><i class="fa fa-question-circle"></i> JAMF Protect knows this Mac but reports no connection information.</strong>
+                <ul ng-if="c.status.issues.length">
+                    <li ng-repeat="issue in c.status.issues">{{ issue }}</li>
+                </ul>
+            </div>
+
+            <!-- 2. Key facts -->
+            <div class="jp-facts">
+                <div class="jp-fact">
+                    <div class="jp-fact-label">Last contact</div>
+                    <div class="jp-fact-value" ng-if="c.status.last_seen">{{ c.status.last_seen_age }} ago</div>
+                    <div class="jp-fact-value jp-none" ng-if="!c.status.last_seen">unknown</div>
+                    <div class="jp-fact-sub" ng-if="c.status.last_seen">{{ c.status.last_seen | date:'yyyy-MM-dd HH:mm':'UTC' }} UTC</div>
+                </div>
+                <div class="jp-fact">
+                    <div class="jp-fact-label">Last address</div>
+                    <div class="jp-fact-value" ng-if="c.lastConnectionIp">{{ c.lastConnectionIp }}</div>
+                    <div class="jp-fact-value jp-none" ng-if="!c.lastConnectionIp">not reported</div>
+                </div>
+                <div class="jp-fact">
+                    <div class="jp-fact-label">Full Disk Access</div>
+                    <div class="jp-fact-value">
+                        <span class="label" ng-class="c.fullDiskAccess == 'Authorized' ? 'label-success' : (c.fullDiskAccess ? 'label-danger' : 'label-default')">{{ c.fullDiskAccess || 'not reported' }}</span>
+                    </div>
+                </div>
+                <div class="jp-fact">
+                    <div class="jp-fact-label">Agent version</div>
+                    <div class="jp-fact-value" ng-class="{'jp-none': !c.version}">{{ c.version || 'not reported' }}</div>
+                </div>
+                <div class="jp-fact">
+                    <div class="jp-fact-label">macOS</div>
+                    <div class="jp-fact-value" ng-if="c.osMajor != null">{{ c.osMajor }}.{{ c.osMinor }}.{{ c.osPatch }}</div>
+                    <div class="jp-fact-value jp-none" ng-if="c.osMajor == null">not reported</div>
+                    <div class="jp-fact-sub" ng-if="c.arch">{{ c.arch }}</div>
+                </div>
+                <div class="jp-fact" ng-if="c.insightsStatsFail != null">
+                    <div class="jp-fact-label">Compliance</div>
+                    <div class="jp-fact-value">
+                        <span ng-class="c.insightsStatsFail > 0 ? 'text-warning' : 'text-success'">{{ c.insightsStatsFail }} failed</span>
+                    </div>
+                    <div class="jp-fact-sub">{{ c.insightsStatsPass }} passed</div>
+                </div>
+            </div>
+
+            <!-- 3. Details, grouped -->
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="jp-section"><i class="fa fa-plug"></i> Connection</div>
+                    <table class="jp-kv">
+                        <tr>
+                            <th>Status</th>
+                            <td>{{ c.connectionStatus || '' }}<span class="jp-none" ng-if="!c.connectionStatus">not reported</span></td>
+                        </tr>
+                        <tr>
+                            <th>Last check-in</th>
+                            <td><span ng-if="c.checkin">{{ c.checkin | date:'yyyy-MM-dd HH:mm':'UTC' }} UTC</span><span class="jp-none" ng-if="!c.checkin">not reported</span></td>
+                        </tr>
+                        <tr>
+                            <th>Last connection</th>
+                            <td><span ng-if="c.lastConnection">{{ c.lastConnection | date:'yyyy-MM-dd HH:mm':'UTC' }} UTC</span><span class="jp-none" ng-if="!c.lastConnection">not reported</span></td>
+                        </tr>
+                        <tr>
+                            <th>Last disconnection</th>
+                            <td>
+                                <span ng-if="c.lastDisconnection">{{ c.lastDisconnection | date:'yyyy-MM-dd HH:mm':'UTC' }} UTC</span><span class="jp-none" ng-if="!c.lastDisconnection">not reported</span>
+                                <div class="text-muted" ng-if="c.lastDisconnectionReason">{{ c.lastDisconnectionReason }}</div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>Record updated</th>
+                            <td><span ng-if="c.updated">{{ c.updated | date:'yyyy-MM-dd HH:mm':'UTC' }} UTC</span><span class="jp-none" ng-if="!c.updated">not reported</span>
+                                <span class="label label-warning" ng-if="c.status.stale">stale</span></td>
+                        </tr>
+                    </table>
+
+                    <div class="jp-section"><i class="fa fa-shield"></i> Agent</div>
+                    <table class="jp-kv">
+                        <tr>
+                            <th>Version</th>
+                            <td>{{ c.version || '' }}<span class="jp-none" ng-if="!c.version">not reported</span></td>
+                        </tr>
+                        <tr>
+                            <th>Threat signatures</th>
+                            <td>{{ c.signaturesVersion || '' }}<span class="jp-none" ng-if="!c.signaturesVersion">not reported</span></td>
+                        </tr>
+                        <tr>
+                            <th>Install type</th>
+                            <td>{{ c.installType || '' }}<span class="jp-none" ng-if="!c.installType">not reported</span></td>
+                        </tr>
+                        <tr>
+                            <th>Web protection</th>
+                            <td>
+                                <span ng-if="c.webProtectionActive === true">Active</span>
+                                <span ng-if="c.webProtectionActive === false">Not active</span>
+                                <span class="jp-none" ng-if="c.webProtectionActive !== true && c.webProtectionActive !== false">not reported</span>
+                            </td>
+                        </tr>
+                        <tr ng-if="c.insightsUpdated">
+                            <th>Insights collected</th>
+                            <td>{{ c.insightsUpdated | date:'yyyy-MM-dd HH:mm':'UTC' }} UTC
+                                <div class="text-muted" ng-if="c.insightsStatsUnknown">{{ c.insightsStatsUnknown }} control(s) not evaluated</div>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="jp-section"><i class="fa fa-laptop"></i> Device</div>
+                    <table class="jp-kv">
+                        <tr>
+                            <th>Model</th>
+                            <td>{{ c.modelName || '' }}<span class="jp-none" ng-if="!c.modelName">not reported</span></td>
+                        </tr>
+                        <tr>
+                            <th>macOS</th>
+                            <td>{{ c.osString || '' }}<span class="jp-none" ng-if="!c.osString">not reported</span><span ng-if="c.arch"> ({{ c.arch }})</span></td>
+                        </tr>
+                        <tr>
+                            <th>Memory</th>
+                            <td><span ng-if="c.memorySize">{{ c.memorySize / 1073741824 | number:0 }} GB</span><span class="jp-none" ng-if="!c.memorySize">not reported</span></td>
+                        </tr>
+                        <tr>
+                            <th>Serial number</th>
+                            <td>{{ c.serial || '' }}<span class="jp-none" ng-if="!c.serial">not reported</span></td>
+                        </tr>
+                        <tr>
+                            <th>Enrolled</th>
+                            <td><span ng-if="c.created">{{ c.created | date:'yyyy-MM-dd HH:mm':'UTC' }} UTC</span><span class="jp-none" ng-if="!c.created">not reported</span></td>
+                        </tr>
+                        <tr ng-if="c.label">
+                            <th>Label</th>
+                            <td>{{ c.label }}</td>
+                        </tr>
+                        <tr ng-if="c.tags.length">
+                            <th>Tags</th>
+                            <td><span class="label label-info" style="margin-right: 3px;" ng-repeat="t in c.tags">{{ t }}</span></td>
+                        </tr>
+                    </table>
+
+                    <div class="jp-section"><i class="fa fa-sliders"></i> Plan</div>
+                    <table class="jp-kv">
+                        <tr>
+                            <th>Name</th>
+                            <td>{{ c.plan.name || '' }}<span class="jp-none" ng-if="!c.plan.name">not reported</span>
+                                <div class="text-muted" ng-if="c.plan.description">{{ c.plan.description }}</div>
+                            </td>
+                        </tr>
+                        <tr ng-if="c.plan.logLevel">
+                            <th>Log level</th>
+                            <td>{{ c.plan.logLevel }}</td>
+                        </tr>
+                        <tr ng-if="c.plan.updated">
+                            <th>Last changed</th>
+                            <td>{{ c.plan.updated | date:'yyyy-MM-dd HH:mm':'UTC' }} UTC</td>
+                        </tr>
+                        <tr>
+                            <th>Applied on the Mac</th>
+                            <td>
+                                <span class="label label-success" ng-if="c.configHash && c.plan.hash && c.configHash == c.plan.hash">same as the plan</span>
+                                <span class="label label-warning" ng-if="c.configHash && c.plan.hash && c.configHash != c.plan.hash">differs from the plan</span>
+                                <span class="jp-none" ng-if="!c.configHash || !c.plan.hash">cannot be compared</span>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 4. Identifiers, for searching other tools -->
+            <div class="jp-section"><i class="fa fa-hashtag"></i> Identifiers</div>
+            <div class="row">
+                <div class="col-md-6">
+                    <table class="jp-kv">
+                        <tr>
+                            <th>JAMF Protect UUID</th>
+                            <td class="jp-mono">{{ c.uuid }}</td>
+                        </tr>
+                        <tr ng-if="c.provisioningUDID">
+                            <th>Provisioning UDID</th>
+                            <td class="jp-mono">{{ c.provisioningUDID }}</td>
+                        </tr>
+                        <tr>
+                            <th>Agent certificate</th>
+                            <td class="jp-mono">{{ c.certid || '' }}<span class="jp-none" ng-if="!c.certid">not reported</span></td>
+                        </tr>
+                    </table>
+                </div>
+                <div class="col-md-6">
+                    <table class="jp-kv">
+                        <tr ng-if="c.plan.id || c.plan.uuid">
+                            <th>Plan id</th>
+                            <td class="jp-mono">{{ c.plan.id }}<span ng-if="c.plan.uuid"> / {{ c.plan.uuid }}</span></td>
+                        </tr>
+                        <tr ng-if="c.plan.hash">
+                            <th>Plan hash</th>
+                            <td class="jp-mono">{{ c.plan.hash }}</td>
+                        </tr>
+                        <tr ng-if="c.configHash">
+                            <th>Configuration hash</th>
+                            <td class="jp-mono">{{ c.configHash }}</td>
+                        </tr>
+                        <tr ng-if="c.kernelVersion">
+                            <th>Kernel</th>
+                            <td class="jp-mono">{{ c.kernelVersion }}</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="panel panel-default" ng-if="!content.found">
+        <div class="panel-heading">
+            <strong><i class="fa fa-search"></i> JAMF Protect Computer Report</strong>: no computer named <b>{{ content.hostname }}</b> in JAMF Protect
+        </div>
+        <div class="panel-body">
+            <p style="margin-bottom: 4px;">
+                Searched for the exact name<span ng-if="content.match_term && content.match_term != content.hostname">, the short name <b>{{ content.match_term }}</b></span><span ng-if="content.substring_searched"> and any computer name containing "{{ content.match_term }}"</span>.
+                <span ng-if="content.substring_searched === false">The value is too short to be searched as part of a name.</span>
+            </p>
+            <p class="text-muted" style="margin-bottom: 0;">
+                Either this device is not enrolled in this JAMF Protect tenant (not a Mac, not managed, or belongs to someone else), or it is enrolled under another name.
+            </p>
+        </div>
+    </div>
+
+</div>
+
+<div class="panel panel-danger" ng-if="!success">
+    <div class="panel-heading">
+        <strong><i class="fa fa-times-circle"></i> JAMF Protect Computer Report</strong>: the analyzer failed<span ng-if="artifact.data"> for <b>{{ artifact.data }}</b></span>
+    </div>
+    <div class="panel-body" style="word-wrap: break-word; overflow-wrap: anywhere;">
+        {{ content.errorMessage || "No error message was returned. See the job log in Cortex." }}
+    </div>
+</div>

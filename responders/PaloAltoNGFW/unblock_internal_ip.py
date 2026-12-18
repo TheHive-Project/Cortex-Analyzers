@@ -13,7 +13,7 @@ class Unblock_ip(Responder):
         self.hostname_PaloAltoNGFW = self.get_param('config.Hostname_PaloAltoNGFW')
         self.User_PaloAltoNGFW = self.get_param('config.User_PaloAltoNGFW')
         self.Password_PaloAltoNGFW = self.get_param('config.Password_PaloAltoNGFW')
-        self.name_internal_Address_Group = self.get_param('config.Address_group_for_unblock_internal_IP_address',"TheHive Block list internal IP address")
+        self.name_internal_Address_Group = self.get_param('config.Address_group_for_internal_IP_address',"TheHive Block list internal IP address")
         self.TheHive_instance = self.get_param('config.TheHive_instance')
         self.TheHive_API_key = self.get_param('config.TheHive_API_key', 'YOUR_KEY_HERE')
         self.api = TheHiveApi(self.TheHive_instance, self.TheHive_API_key)

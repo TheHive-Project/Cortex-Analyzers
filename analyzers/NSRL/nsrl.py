@@ -98,7 +98,7 @@ class NsrlAnalyzer(Analyzer):
                         file_path.split("/")[-1].replace(".txt", "").split("_")
                     )
                     results["records"].append(tmp)
-                results["found"] = True
+                results["found"] = len(results["records"]) > 0
             except subprocess.CalledProcessError as e:
                 results["found"] = False
             results["mode"] = "file"

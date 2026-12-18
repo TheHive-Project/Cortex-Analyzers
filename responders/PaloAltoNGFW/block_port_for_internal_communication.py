@@ -15,7 +15,7 @@ class Block_port(Responder):
         self.hostname_PaloAltoNGFW = self.get_param('config.Hostname_PaloAltoNGFW')
         self.User_PaloAltoNGFW = self.get_param('config.User_PaloAltoNGFW')
         self.Password_PaloAltoNGFW = self.get_param('config.Password_PaloAltoNGFW')
-        self.name_security_rule = self.get_param('config.Security_rule_for_blocking_port_internal_communication','TheHive Block port for internal communication')
+        self.name_security_rule = self.get_param('config.Security_rule_for_block_port_internal_communication','TheHive Block port for internal communication')
         self.TheHive_instance = self.get_param('config.TheHive_instance')
         self.TheHive_API_key = self.get_param('config.TheHive_API_key', 'YOUR_KEY_HERE')
         self.api = TheHiveApi(self.TheHive_instance, self.TheHive_API_key)

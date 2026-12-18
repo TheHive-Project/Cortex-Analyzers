@@ -1,2 +1,3 @@
-cortexutils
-checkdmarc
+cortexutils==2.2.1
+checkdmarc==6.0.4
+cryptography==50.0.2

@@ -1,2 +1,2 @@
-pypdns
-cortexutils
+pypdns==2.4.0
+cortexutils==2.2.1

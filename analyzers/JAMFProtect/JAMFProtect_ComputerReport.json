@@ -1,0 +1,67 @@
+{
+  "name": "JAMFProtect_ComputerReport",
+  "version": "1.0",
+  "author": "Fabien Bloume, StrangeBee",
+  "url": "https://github.com/TheHive-Project/Cortex-Analyzers",
+  "license": "AGPL-V3",
+  "description": "Get the JAMF Protect computer/device report (OS, agent version, connection status, plan, full disk access, ...) for a hostname",
+  "dataTypeList": [
+    "hostname",
+    "fqdn"
+  ],
+  "baseConfig": "JAMFProtect",
+  "command": "JAMFProtect/JAMFProtect_ComputerReport.py",
+  "config": {
+    "check_tlp": false,
+    "max_tlp": 3
+  },
+  "configurationItems": [
+    {
+      "name": "base_url",
+      "description": "Address of your JAMF Protect tenant, without a trailing path",
+      "type": "string",
+      "multi": false,
+      "required": true,
+      "defaultValue": "https://mycompany.protect.jamfcloud.com"
+    },
+    {
+      "name": "client_id",
+      "description": "Client ID of a JAMF Protect API client",
+      "type": "string",
+      "multi": false,
+      "required": true,
+      "defaultValue": ""
+    },
+    {
+      "name": "password",
+      "description": "Password of that API client (not a user password). Its role needs Computers: Read",
+      "type": "string",
+      "multi": false,
+      "required": true,
+      "defaultValue": ""
+    },
+    {
+      "name": "page_size",
+      "description": "Number of computers to fetch per GraphQL page while searching for the hostname",
+      "type": "number",
+      "multi": false,
+      "required": false,
+      "defaultValue": 100
+    }
+  ],
+  "integration_type": "external_api",
+  "registration_required": true,
+  "subscription_required": true,
+  "free_subscription": false,
+  "service_homepage": "https://www.jamf.com/products/jamf-protect/",
+  "service_logo": {
+    "path": "assets/jamfprotect.png",
+    "caption": "JAMF Protect logo"
+  },
+  "screenshots": [
+    {
+      "path": "assets/JAMFProtect_ComputerReport.png",
+      "caption": "JAMF Protect computer report: long report template"
+    }
+  ]
+}

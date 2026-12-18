@@ -1,6 +1,6 @@
 {
   "name": "Watcher_Remove",
-  "version": "1.1",
+  "version": "1.2",
   "author": "THA-CERT // YNE",
   "url": "https://github.com/thalesgroup-cert/Watcher",
   "license": "AGPL-V3",
@@ -30,6 +30,14 @@
       "type": "string",
       "required": true,
       "defaultValue": "watcher-id"
+    },
+    {
+      "name": "verify_ssl",
+      "description": "Verify the TLS certificate of the Watcher instance. Set to false only if the instance uses a self-signed or private certificate that the Cortex host does not trust.",
+      "type": "boolean",
+      "multi": false,
+      "required": false,
+      "defaultValue": true
     }
   ]
 }

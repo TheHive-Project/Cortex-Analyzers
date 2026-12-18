@@ -1,2 +1,4 @@
-cortexutils
+cortexutils==2.2.1
 domaintools_api==0.6.2
+setuptools==84.2.1
+msgpack==1.2.4

@@ -14,7 +14,7 @@ class Unblock_port(Responder):
         self.hostname_PaloAltoNGFW = self.get_param('config.Hostname_PaloAltoNGFW')
         self.User_PaloAltoNGFW = self.get_param('config.User_PaloAltoNGFW')
         self.Password_PaloAltoNGFW = self.get_param('config.Password_PaloAltoNGFW')
-        self.name_external_Service_Group = self.get_param('config.Service_group_for_unblock_external_port','TheHive Block list for external port communication')
+        self.name_external_Service_Group = self.get_param('config.Service_group_for_external_port_communication','TheHive Block list for external port communication')
         self.TheHive_instance = self.get_param('config.TheHive_instance')
         self.TheHive_API_key = self.get_param('config.TheHive_API_key', 'YOUR_KEY_HERE')
         self.api = TheHiveApi(self.TheHive_instance, self.TheHive_API_key)
