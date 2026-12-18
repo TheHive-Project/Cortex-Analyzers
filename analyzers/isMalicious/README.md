@@ -25,8 +25,11 @@ explicit error, before any call: the API refuses it on every request.
 
 #### Report
 
-- **Status**: the `malicious` flag. `Clean` means the API did not flag the observable as malicious; it is
-  not a safety verdict on its own, read it with the risk score.
+- **Status**: derived from the action the API recommends for the observable (`evidence.recommendedAction`,
+  see the [API reference](https://ismalicious.com/api-docs)); the long report also shows the action itself.
+  Reports stored by an earlier version of the analyzer have no recommended action and are read from the
+  `malicious` flag, then from the risk level. The `malicious` flag alone is not the verdict: for an IP
+  address it is only set when scanners flag it, so a high-risk IP can carry `malicious: false`.
 - **Risk score**: 0-100 with the level computed by the API (`safe`, `low`, `medium`, `high`, `critical`,
   or `inconclusive` when there is too little evidence for a verdict).
 - **Classification**, **categories** and **detection sources**: only threat listings are reported as
@@ -41,11 +44,23 @@ explicit error, before any call: the API refuses it on every request.
 
 | Predicate        | Value                                         | Level                                                              |
 | ---------------- | --------------------------------------------- | ------------------------------------------------------------------ |
-| `Status`         | `Malicious` / `Clean`                         | malicious / safe                                                   |
+| `Status`         | from the recommended action, see below        | see below                                                          |
 | `Risk Score`     | score and API level, e.g. `72 (high)`         | critical, high: malicious; medium: suspicious; low, safe: safe; inconclusive: info |
 | `Category`       | primary classification                        | info                                                               |
 | `Sources`        | number of threat listings                     | malicious when the status is malicious, info otherwise             |
 | `Infrastructure` | infrastructure attributes, comma separated    | info                                                               |
+
+| Recommended action | `Status` value | Level     |
+| ------------------ | -------------- | --------- |
+| `block`            | `Malicious`    | malicious |
+| `escalate`         | `High risk`    | malicious |
+| `review`           | `Suspicious`   | suspicious |
+| `monitor`          | `Low risk`     | info      |
+| `allow`            | `Not listed`   | safe      |
+
+Without a recommended action (reports stored by an earlier version), a `malicious` flag gives `Malicious`, a
+critical or high risk gives `High risk`, a medium risk gives `Suspicious`, and anything else gives `Unknown`
+(info). The analyzer never reports `Clean`.
 
 #### Errors
 

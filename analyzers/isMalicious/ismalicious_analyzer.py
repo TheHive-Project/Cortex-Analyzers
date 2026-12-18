@@ -27,6 +27,18 @@ RISK_LEVEL_TO_TAXONOMY = {
     "inconclusive": "info",
 }
 
+# evidence.recommendedAction from the API (its own decision for the observable) mapped to the
+# Status taxonomy. The `malicious` flag alone is not the verdict: for an IP it is true only when
+# scanners flag it, so an IP with a high risk score and many threat listings can carry
+# malicious=false.
+ACTION_TO_STATUS = {
+    "block": ("malicious", "Malicious"),
+    "escalate": ("malicious", "High risk"),
+    "review": ("suspicious", "Suspicious"),
+    "monitor": ("info", "Low risk"),
+    "allow": ("safe", "Not listed"),
+}
+
 
 KEY_WITHOUT_SECRET = (
     "api_key looks like an API key without its secret: paste the X-API-KEY value from your "
@@ -109,6 +121,32 @@ def score_to_taxonomy_level(risk_score, risk_level):
     return "safe"
 
 
+def status_from_report(raw):
+    """(taxonomy level, label) for the Status taxonomy.
+
+    Reads the recommended action first. A report without it (stored by an earlier version of this
+    analyzer) falls back on the `malicious` flag, then on the risk level and score. A high risk is
+    never shown as safe, and a missing verdict reads "Unknown", not "Clean".
+    """
+    action = raw.get("recommendedAction")
+    if action in ACTION_TO_STATUS:
+        return ACTION_TO_STATUS[action]
+    if raw.get("malicious") is True:
+        return "malicious", "Malicious"
+    risk_score = raw.get("riskScore")
+    if not isinstance(risk_score, (int, float)) or isinstance(risk_score, bool):
+        risk_score = None
+    risk_level = raw.get("riskLevel")
+    if risk_score is None and risk_level not in RISK_LEVEL_TO_TAXONOMY:
+        return "info", "Unknown"
+    level = score_to_taxonomy_level(risk_score, risk_level)
+    if level == "malicious":
+        return "malicious", "High risk"
+    if level == "suspicious":
+        return "suspicious", "Suspicious"
+    return "info", "Unknown"
+
+
 class IsMaliciousAnalyzer(Analyzer):
     """Cortex analyzer for isMalicious threat intelligence."""
 
@@ -185,7 +223,9 @@ class IsMaliciousAnalyzer(Analyzer):
                         categories.append(value)
 
             risk = as_dict(result.get("riskScore"))
-            self.report({
+            action = as_dict(result.get("evidence")).get("recommendedAction")
+            report = {
+                "recommendedAction": action if action in ACTION_TO_STATUS else None,
                 "malicious": bool(result.get("malicious", False)),
                 "riskScore": risk.get("score"),
                 "riskLevel": risk.get("level"),
@@ -197,7 +237,10 @@ class IsMaliciousAnalyzer(Analyzer):
                 "reputation": as_dict(result.get("reputation")),
                 "geo": as_dict(result.get("geo")),
                 "whois": as_dict(result.get("whois")),
-            })
+            }
+            level, label = status_from_report(report)
+            report["status"] = {"level": level, "label": label}
+            self.report(report)
 
         except requests.exceptions.Timeout:
             self.error("Request timed out")
@@ -211,12 +254,15 @@ class IsMaliciousAnalyzer(Analyzer):
     def summary(self, raw):
         taxonomies = []
 
-        # Malicious status
-        is_malicious = raw.get("malicious", False)
-        level = "malicious" if is_malicious else "safe"
-        taxonomies.append(
-            self.build_taxonomy(level, "isMalicious", "Status", "Malicious" if is_malicious else "Clean")
-        )
+        # Status: the API's recommended action. Reports stored by an earlier version have no
+        # `status`, so it is recomputed from what they carry.
+        status = as_dict(raw.get("status"))
+        if status.get("level") and status.get("label"):
+            level, label = status["level"], status["label"]
+        else:
+            level, label = status_from_report(raw)
+        is_malicious = level == "malicious"
+        taxonomies.append(self.build_taxonomy(level, "isMalicious", "Status", label))
 
         # Risk score, with the level computed by the API
         risk_score = raw.get("riskScore")
