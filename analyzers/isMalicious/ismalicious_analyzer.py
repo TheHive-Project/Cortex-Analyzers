@@ -5,12 +5,15 @@ isMalicious Cortex Analyzer
 Checks if an IP address or domain is malicious using isMalicious.com threat intelligence.
 """
 
+import base64
+import binascii
+
 import requests
 from cortexutils.analyzer import Analyzer
 
 # Sent as the User-Agent so the API can tell this analyzer's calls apart. Deliberately not the
 # `version` of the flavor JSON, which names the analyzer in Cortex and its report templates.
-ANALYZER_VERSION = "1.0.1"
+ANALYZER_VERSION = "1.0.2"
 USER_AGENT = f"ismalicious-cortex/{ANALYZER_VERSION} (+https://ismalicious.com)"
 
 # riskScore.level from the API (>=80 critical, >=60 high, >=40 medium, >=20 low, else safe;
@@ -23,6 +26,57 @@ RISK_LEVEL_TO_TAXONOMY = {
     "safe": "safe",
     "inconclusive": "info",
 }
+
+
+KEY_WITHOUT_SECRET = (
+    "api_key looks like an API key without its secret: paste the X-API-KEY value from your "
+    "isMalicious account page, or fill api_secret"
+)
+
+
+def decoded_pair(value):
+    """The (key, secret) a standard Base64 value encodes, or None."""
+    try:
+        decoded = base64.b64decode(value, validate=True).decode("utf-8")
+    except (binascii.Error, UnicodeDecodeError, ValueError):
+        return None
+    key, sep, secret = decoded.partition(":")
+    if sep and key.strip() and secret.strip():
+        return key, secret
+    return None
+
+
+def build_credential(api_key, api_secret=None):
+    """The X-API-KEY value, Base64 of apiKey:apiSecret, from the analyzer configuration.
+
+    api_key is either that value as shown on the isMalicious account page, or the API key alone
+    with its secret in api_secret. A key:secret pair typed in clear in api_key is encoded too.
+    Raises ValueError for an API key without its secret: the API refuses it on every call.
+    """
+    api_key = (api_key or "").strip()
+    api_secret = (api_secret or "").strip()
+    if decoded_pair(api_key):
+        return api_key
+    if api_secret:
+        if ":" in api_key:
+            raise ValueError("api_key must be the API key alone when api_secret is set")
+        pair = f"{api_key}:{api_secret}"
+    else:
+        key, sep, secret = api_key.partition(":")
+        if not (sep and key.strip() and secret.strip()):
+            raise ValueError(KEY_WITHOUT_SECRET)
+        pair = api_key
+    return base64.b64encode(pair.encode("utf-8")).decode("ascii")
+
+
+def refusal_message(response, default):
+    """The API's own explanation of a refusal (its JSON "message"), else the default."""
+    try:
+        body = response.json()
+    except ValueError:
+        return default
+    message = body.get("message") if isinstance(body, dict) else None
+    return message if isinstance(message, str) and message.strip() else default
 
 
 def as_dict(value):
@@ -60,8 +114,10 @@ class IsMaliciousAnalyzer(Analyzer):
 
     def __init__(self):
         Analyzer.__init__(self)
-        # The X-API-KEY value from the isMalicious account page: Base64 of apiKey:apiSecret.
+        # The X-API-KEY value from the isMalicious account page (Base64 of apiKey:apiSecret), or
+        # the API key alone with its secret in api_secret.
         self.api_key = self.get_param("config.api_key", None, "Missing isMalicious API key")
+        self.api_secret = self.get_param("config.api_secret", None)
         self.api_url = (self.get_param("config.api_url", None) or "https://api.ismalicious.com").rstrip("/")
 
     def check_endpoint(self):
@@ -78,12 +134,18 @@ class IsMaliciousAnalyzer(Analyzer):
                 self.notSupported()
                 return
 
+            try:
+                credential = build_credential(self.api_key, self.api_secret)
+            except ValueError as e:
+                self.error(str(e))
+                return
+
             # Redirects are not followed, so the credential is only ever sent to api_url.
             response = requests.get(
                 self.check_endpoint(),
                 params={"query": data, "enrichment": "standard"},
                 headers={
-                    "Authorization": f"Bearer {self.api_key}",
+                    "Authorization": f"Bearer {credential}",
                     "Accept": "application/json",
                     "User-Agent": USER_AGENT,
                 },
@@ -99,7 +161,8 @@ class IsMaliciousAnalyzer(Analyzer):
                 return
 
             if response.status_code == 401:
-                self.error("Invalid API key")
+                # The API says what is wrong with the credential, never echoing it.
+                self.error(refusal_message(response, "Invalid API key"))
                 return
 
             if response.status_code == 429:
