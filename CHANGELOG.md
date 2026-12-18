@@ -1,5 +1,57 @@
 # Changelog
 
+## [3.10.7](https://github.com/TheHive-Project/Cortex-Analyzers/tree/3.10.7) (2026-12-04)
+
+[Full Changelog](https://github.com/TheHive-Project/Cortex-Analyzers/compare/3.10.6...3.10.7)
+
+**Merged pull requests:**
+
+- Bump pylookyloo to 1.43.2 [\#1566](https://github.com/TheHive-Project/Cortex-Analyzers/pull/1566) ([nusantara-self](https://github.com/nusantara-self))
+
+## [3.10.6](https://github.com/TheHive-Project/Cortex-Analyzers/tree/3.10.6) (2026-12-04)
+
+[Full Changelog](https://github.com/TheHive-Project/Cortex-Analyzers/compare/3.10.5...3.10.6)
+
+**Merged pull requests:**
+
+- Lookyloo analyzer -  fix failure when categories config is left empty [\#1559](https://github.com/TheHive-Project/Cortex-Analyzers/pull/1559) ([nusantara-self](https://github.com/nusantara-self))
+- Bump setuptools from 84.0.0 to 84.1.0 in /analyzers/Cylance [\#1556](https://github.com/TheHive-Project/Cortex-Analyzers/pull/1556) ([dependabot[bot]](https://github.com/apps/dependabot))
+
+## [3.10.5](https://github.com/TheHive-Project/Cortex-Analyzers/tree/3.10.5) (2026-11-19)
+
+[Full Changelog](https://github.com/TheHive-Project/Cortex-Analyzers/compare/3.10.4...3.10.5)
+
+**Merged pull requests:**
+
+- MsgParser 3.1 - Extract URLs from MSG files [\#1555](https://github.com/TheHive-Project/Cortex-Analyzers/pull/1555) ([nusantara-self](https://github.com/nusantara-self))
+- Dependency bumps [\#1554](https://github.com/TheHive-Project/Cortex-Analyzers/pull/1554) ([nusantara-self](https://github.com/nusantara-self))
+- Bump setuptools from 84.0.0 to 84.1.0 in /analyzers/DomainTools [\#1542](https://github.com/TheHive-Project/Cortex-Analyzers/pull/1542) ([dependabot[bot]](https://github.com/apps/dependabot))
+
+## [3.10.4](https://github.com/TheHive-Project/Cortex-Analyzers/tree/3.10.4) (2026-11-12)
+
+[Full Changelog](https://github.com/TheHive-Project/Cortex-Analyzers/compare/3.10.3...3.10.4)
+
+**Merged pull requests:**
+
+- EmlParser - bump pillow version and preview fix [\#1541](https://github.com/TheHive-Project/Cortex-Analyzers/pull/1541) ([nusantara-self](https://github.com/nusantara-self))
+- Bump setuptools from 83.0.0 to 84.1.0 in /analyzers/GRR [\#1540](https://github.com/TheHive-Project/Cortex-Analyzers/pull/1540) ([dependabot[bot]](https://github.com/apps/dependabot))
+- Bump dnspython from 2.8.0 to 2.9.0 in /analyzers/DNSSinkhole [\#1539](https://github.com/TheHive-Project/Cortex-Analyzers/pull/1539) ([dependabot[bot]](https://github.com/apps/dependabot))
+- Bump black from 26.5.1 to 26.10.1 in /analyzers/Jupyter [\#1538](https://github.com/TheHive-Project/Cortex-Analyzers/pull/1538) ([dependabot[bot]](https://github.com/apps/dependabot))
+- Bump nbconvert from 7.17.1 to 7.17.2 in /analyzers/Jupyter [\#1537](https://github.com/TheHive-Project/Cortex-Analyzers/pull/1537) ([dependabot[bot]](https://github.com/apps/dependabot))
+
+## [3.10.3](https://github.com/TheHive-Project/Cortex-Analyzers/tree/3.10.3) (2026-11-10)
+
+[Full Changelog](https://github.com/TheHive-Project/Cortex-Analyzers/compare/3.10.2...3.10.3)
+
+**Merged pull requests:**
+
+- Update Dockerfile - base image from bookworm to trixie [\#1536](https://github.com/TheHive-Project/Cortex-Analyzers/pull/1536) ([nusantara-self](https://github.com/nusantara-self))
+- WOT: fix summary\(\) so the analyzer returns a taxonomy [\#1535](https://github.com/TheHive-Project/Cortex-Analyzers/pull/1535) ([arpitjain099](https://github.com/arpitjain099))
+- ScanMalware: fix www. lookups and the search link [\#1533](https://github.com/TheHive-Project/Cortex-Analyzers/pull/1533) ([jonaslejon](https://github.com/jonaslejon))
+- Bump msgpack from 1.2.2 to 1.2.3 in /analyzers/DomainTools [\#1531](https://github.com/TheHive-Project/Cortex-Analyzers/pull/1531) ([dependabot[bot]](https://github.com/apps/dependabot))
+- Bump tornado from 6.5.10 to 6.6 in /responders/Jupyter [\#1530](https://github.com/TheHive-Project/Cortex-Analyzers/pull/1530) ([dependabot[bot]](https://github.com/apps/dependabot))
+- Bump dnspython from 2.8.0 to 2.9.0 in /responders/DNS-RPZ [\#1529](https://github.com/TheHive-Project/Cortex-Analyzers/pull/1529) ([dependabot[bot]](https://github.com/apps/dependabot))
+
 ## [3.10.2](https://github.com/TheHive-Project/Cortex-Analyzers/tree/3.10.2) (2026-10-29)
 
 [Full Changelog](https://github.com/TheHive-Project/Cortex-Analyzers/compare/3.10.1...3.10.2)
@@ -170,7 +222,7 @@
 **Merged pull requests:**
 
 - Changes to prediction responses [\#1452](https://github.com/TheHive-Project/Cortex-Analyzers/pull/1452) ([marvinuku](https://github.com/marvinuku))
-- \[ANY.RUN Analyzers update\] Update and improve Sandbox analyzers, add TI Lookup analyzer [\#1449](https://github.com/TheHive-Project/Cortex-Analyzers/pull/1449) ([semayellow](https://github.com/semayellow))
+- \[ANY.RUN Analyzers update\] Update and improve Sandbox analyzers, add TI Lookup analyzer [\#1449](https://github.com/TheHive-Project/Cortex-Analyzers/pull/1449) ([pro-100-bro](https://github.com/pro-100-bro))
 
 ## [3.8.3](https://github.com/TheHive-Project/Cortex-Analyzers/tree/3.8.3) (2026-05-06)
 
