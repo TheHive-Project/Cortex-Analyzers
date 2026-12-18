@@ -1,12 +1,62 @@
 {
   "name": "Msg_Parser",
-  "version": "3.1",
-  "author": "CERT-BDF",
+  "version": "4.0",
+  "author": "CERT-BDF; Fabien Bloume, StrangeBee",
   "url": "https://github.com/TheHive-Project/Cortex-Analyzers",
   "license": "AGPL-V3",
-  "description": "Parse Outlook MSG files and extract the main artifacts.",
+  "description": "Parse Outlook MSG files: sender, authentication results, body, links and attachments. Optionally shows a picture of the message as the reader sees it and offers attached files and body pictures as observables.",
   "dataTypeList": ["file"],
   "baseConfig": "MsgParser",
+  "config": {
+    "check_tlp": false,
+    "max_tlp": 3
+  },
   "command": "MsgParser/parse.py",
-  "integration_type": "local"
+  "configurationItems": [
+    {
+      "name": "email_visualisation",
+      "description": "Add a picture of the message as the reader sees it to the report. It is rendered offline: pictures attached to the message are displayed, remote content is never loaded. Requires the program wkhtmltoimage (package wkhtmltopdf) on the system; the Docker image has it.",
+      "type": "boolean",
+      "defaultValue": false,
+      "multi": false,
+      "required": true
+    },
+    {
+      "name": "wkhtmltoimage_path",
+      "description": "Path of the wkhtmltoimage program, used when email_visualisation is on. If nothing is found at this path, the program is looked up in the PATH. Keep the default with the Docker image.",
+      "defaultValue": "/usr/bin/wkhtmltoimage",
+      "type": "string",
+      "multi": false,
+      "required": true
+    },
+    {
+      "name": "extract_attachments",
+      "description": "Offer the files attached to the message, and those of attached messages, as file observables (tags body:attachment and autoImport:true).",
+      "type": "boolean",
+      "defaultValue": true,
+      "multi": false,
+      "required": false
+    },
+    {
+      "name": "extract_inline_images",
+      "description": "Offer the pictures displayed in the body (logos, signature images, pictures used in place of text) as file observables, tag body:inline-image. They are never imported automatically: the analyst picks them in the report. At most 20 per message.",
+      "type": "boolean",
+      "defaultValue": false,
+      "multi": false,
+      "required": false
+    },
+    {
+      "name": "extract_preview",
+      "description": "Offer the picture of the message (see email_visualisation) as a file observable, tag body:rendered-preview. It is never imported automatically.",
+      "type": "boolean",
+      "defaultValue": false,
+      "multi": false,
+      "required": false
+    }
+  ],
+  "integration_type": "local",
+  "registration_required": false,
+  "subscription_required": false,
+  "free_subscription": false,
+  "service_homepage": "https://www.strangebee.com"
 }
