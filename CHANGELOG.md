@@ -1,5 +1,28 @@
 # Changelog
 
+## [3.11.0](https://github.com/TheHive-Project/Cortex-Analyzers/tree/3.11.0) (2026-12-18)
+
+[Full Changelog](https://github.com/TheHive-Project/Cortex-Analyzers/compare/3.10.7...3.11.0)
+
+**Merged pull requests:**
+
+- JAMFProtect: add ComputerReport, ComplianceReport and GetAlerts analyzers [\#1581](https://github.com/TheHive-Project/Cortex-Analyzers/pull/1581) ([nusantara-self](https://github.com/nusantara-self))
+- MsgParser 4.0: attachments and body pictures as observables, offline … [\#1580](https://github.com/TheHive-Project/Cortex-Analyzers/pull/1580) ([nusantara-self](https://github.com/nusantara-self))
+- Zscaler: stop wildcard entries from blocking shared hosting and shared platforms [\#1579](https://github.com/TheHive-Project/Cortex-Analyzers/pull/1579) ([nusantara-self](https://github.com/nusantara-self))
+-  Verify TLS certificates in four analyzers/responders, bump 23 dependencies [\#1578](https://github.com/TheHive-Project/Cortex-Analyzers/pull/1578) ([nusantara-self](https://github.com/nusantara-self))
+- isMalicious - Status from the API's recommended action, never "Clean" for a high-risk observable [\#1577](https://github.com/TheHive-Project/Cortex-Analyzers/pull/1577) ([hexablob](https://github.com/hexablob))
+- isMalicious - Accept the API key and secret separately, explain a key without its secret [\#1575](https://github.com/TheHive-Project/Cortex-Analyzers/pull/1575) ([hexablob](https://github.com/hexablob))
+- clusterhawk api update [\#1573](https://github.com/TheHive-Project/Cortex-Analyzers/pull/1573) ([marvinuku](https://github.com/marvinuku))
+- Fix EchoTrail analyzer for the current API \(Bearer auth, /v1/process\) [\#1572](https://github.com/TheHive-Project/Cortex-Analyzers/pull/1572) ([Amogh-DG](https://github.com/Amogh-DG))
+- Hunterio: show the API's answer when the search fails [\#1569](https://github.com/TheHive-Project/Cortex-Analyzers/pull/1569) ([Anbu-00001](https://github.com/Anbu-00001))
+- NSRL: report "not found" when grep finds nothing [\#1568](https://github.com/TheHive-Project/Cortex-Analyzers/pull/1568) ([Anbu-00001](https://github.com/Anbu-00001))
+- HIBP: wait before retrying a rate-limited request [\#1567](https://github.com/TheHive-Project/Cortex-Analyzers/pull/1567) ([Anbu-00001](https://github.com/Anbu-00001))
+- PaloAltoNGFW: read the configuration names the responders declare [\#1564](https://github.com/TheHive-Project/Cortex-Analyzers/pull/1564) ([Anbu-00001](https://github.com/Anbu-00001))
+- MSRiskIQ: read the project\_visibility parameter [\#1563](https://github.com/TheHive-Project/Cortex-Analyzers/pull/1563) ([Anbu-00001](https://github.com/Anbu-00001))
+- URLhaus: fix empty summary for URL, domain and IP results [\#1562](https://github.com/TheHive-Project/Cortex-Analyzers/pull/1562) ([GTosetti](https://github.com/GTosetti))
+- Add VPNDetection analyzer [\#1558](https://github.com/TheHive-Project/Cortex-Analyzers/pull/1558) ([UmanShahzad](https://github.com/UmanShahzad))
+- Add TweetFeed analyzer [\#1514](https://github.com/TheHive-Project/Cortex-Analyzers/pull/1514) ([0xDanielLopez](https://github.com/0xDanielLopez))
+
 ## [3.10.7](https://github.com/TheHive-Project/Cortex-Analyzers/tree/3.10.7) (2026-12-04)
 
 [Full Changelog](https://github.com/TheHive-Project/Cortex-Analyzers/compare/3.10.6...3.10.7)
