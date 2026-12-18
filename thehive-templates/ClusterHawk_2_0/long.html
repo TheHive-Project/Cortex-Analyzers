@@ -1,0 +1,169 @@
+<div class="panel panel-info" ng-if="success">
+    <div class="panel-heading">
+        <strong>ClusterHawk prediction for {{artifact.data}}</strong>
+    </div>
+    <div class="panel-body">
+        <dl class="dl-horizontal">
+            <dt>Kind</dt>
+            <dd>
+                <div ng-switch="content.kind_case">
+                    <span class="label label-info" ng-switch-default>{{content.prediction.kind || 'Not recorded'}}</span>
+                    <div ng-switch-when="confident_match">
+                        <span class="label label-info">Confident</span>
+                        <p class="wrap">Matches what the model learned for this cluster; no other cluster comes close. A match on scan data, not proof of the same operator. Check the matched signals.</p>
+                    </div>
+                    <div ng-switch-when="ambiguous_diffuse">
+                        <span class="label label-info">Ambiguous (diffuse)</span>
+                        <p class="wrap">The score was spread across several clusters, with no single clear one. This cluster received the largest share; review the candidate set.</p>
+                    </div>
+                    <div ng-switch-when="ambiguous_split">
+                        <span class="label label-info">Ambiguous (split)</span>
+                        <p class="wrap">No cluster leads clearly: the first is not far enough ahead of the second. Look at the candidates together; the true match is likely among them.</p>
+                    </div>
+                    <div ng-switch-when="out_of_distribution">
+                        <span class="label label-info">Scores spread or Like unclustered hosts</span>
+                        <p class="wrap">This is the model&#39;s best cluster for the host, with its probability. The model&#39;s scores are spread across several clusters, or it scores the host as most like the hosts its training job left outside every cluster; no explanation came with this row to say which. Check the candidates and the host&#39;s own scan data before acting on it.</p>
+                    </div>
+                    <div ng-switch-when="spread_scores">
+                        <span class="label label-info">Scores spread</span>
+                        <p class="wrap">This is the model&#39;s best cluster for the host, with its probability. The model&#39;s scores for this host are spread across several clusters. Check the candidates and the host&#39;s own scan data before acting on it.</p>
+                    </div>
+                    <div ng-switch-when="like_noise_hosts">
+                        <span class="label label-info">Like unclustered hosts</span>
+                        <p class="wrap">The model scores this host as most like the hosts its training job left outside every cluster. Its answer is shown with its probability, as Fits no cluster when that answer leads. Check the host&#39;s own scan data before acting on it.</p>
+                    </div>
+                    <div ng-switch-when="not_placed">
+                        <span class="label label-info">Not placed</span>
+                        <p class="wrap">This host is unlike every host the model was trained on, by a margin set from the training hosts, so it cannot be placed and no cluster or confidence is shown. That says nothing else about the host. Work it from its own scan data.</p>
+                    </div>
+                    <div ng-switch-when="model_uninformative">
+                        <span class="label label-info">No cluster favoured</span>
+                        <p class="wrap">For most hosts in this submission, this one included, the model&#39;s scores were spread evenly across its clusters. Its best cluster is shown with its probability. Submitting other hosts, or using a model trained on more or more varied hosts, may give a different result.</p>
+                    </div>
+                    <div ng-switch-when="no_input_features">
+                        <span class="label label-info">No readable input</span>
+                        <p class="wrap">This scan returned no usable data for this host. There is nothing to score, so no cluster is assigned and the confidence is blank. Check scan coverage for this address before reading anything into the result.</p>
+                    </div>
+                    <div ng-switch-when="no_covered_features">
+                        <span class="label label-info">Not covered by this model</span>
+                        <p class="wrap">This host does have scan data, but none of it is the kind this model reads. There was nothing for it to weigh, so no cluster is assigned and the confidence is blank. This does not mean the host is empty or low-risk. It may be running services this model does not cover. Look at the raw scan data directly.</p>
+                    </div>
+                    <div ng-switch-when="not_enriched">
+                        <span class="label label-info">Not enriched</span>
+                        <p class="wrap">No scan record came back for this IP, so it was never put to the model. There is no cluster and no confidence score. That says nothing about the host. Run it again once the address has been scanned, or look it up directly.</p>
+                    </div>
+                    <div ng-switch-when="kept_out">
+                        <span class="label label-info">Honeypot</span>
+                        <p class="wrap">Honeypot marker: this host was excluded from clustering, not scored. There is no confidence to report because the model was never asked about it.</p>
+                    </div>
+                </div>
+            </dd>
+            <dt>Cluster</dt>
+            <dd>{{content.cluster_text}}</dd>
+            <dt>Confidence</dt>
+            <dd>{{content.confidence_text}}</dd>
+            <dt ng-if="content.prediction.top1_minus_top2 != null">Gap to the next</dt>
+            <dd ng-if="content.prediction.top1_minus_top2 != null">{{content.prediction.top1_minus_top2 * 100 | number:1}}%</dd>
+            <dt ng-if="content.prediction.effective_n != null">Effective candidates</dt>
+            <dd ng-if="content.prediction.effective_n != null">{{content.prediction.effective_n | number:2}}</dd>
+            <dt ng-if="content.candidates.length">Candidates</dt>
+            <dd ng-if="content.candidates.length">
+                <span class="label label-default" ng-repeat="c in content.candidates" style="margin-right:4px">{{c.cluster_text}}: {{c.confidence_text}}</span>
+            </dd>
+            <dt ng-if="content.prediction.cluster_labels.length">Cluster labels</dt>
+            <dd ng-if="content.prediction.cluster_labels.length">
+                <span class="label label-default" ng-repeat="l in content.prediction.cluster_labels" style="margin-right:4px">{{l}}</span>
+                <p class="text-muted">What the training hosts of this cluster matched, not what this host matches.</p>
+            </dd>
+            <dt ng-if="content.prediction.host_labels.length">Host labels</dt>
+            <dd ng-if="content.prediction.host_labels.length">
+                <span class="label label-default" ng-repeat="l in content.prediction.host_labels" style="margin-right:4px">{{l.name}} ({{l.share * 100 | number:0}}%)</span>
+            </dd>
+            <dt>Model</dt>
+            <dd>{{content.model_name}} <span class="text-muted" ng-if="content.pipeline_type">({{content.pipeline_type}})</span></dd>
+            <dt>Job</dt>
+            <dd><code>{{content.job_id}}</code> <span class="text-muted" ng-if="content.completed_at">completed {{content.completed_at}}</span></dd>
+        </dl>
+
+        <div>
+            <p class="wrap" ng-if="content.notes.indexOf('oov') != -1">Many of this host&#39;s values are ones the model never met in training. The cluster and probability are the model&#39;s reading of the rest of the host. Check its own scan data before acting on the match.</p>
+            <p class="wrap" ng-if="content.notes.indexOf('missing_excess') != -1">This host leaves many more fields empty than any host the model was trained on, so the model read less of it than of the others. Check scan coverage for the address before acting on the match.</p>
+            <p class="wrap" ng-if="content.notes.indexOf('contract_failed') != -1">Some of the checks that qualify a prediction could not be run for this row, so its kind and confidence are shown without them. Run the prediction again for the full result.</p>
+            <p class="wrap" ng-if="content.model_marks.feature_rules_stale">Trained before a feature update: the way host data is read into features has changed since this model was trained. Train the model again to apply the current version.</p>
+            <p class="wrap" ng-if="content.model_marks.clustering_weights_differ">Uses its training weights: this model applies the clustering weights it was trained with, which differ from the weights now saved in your Configurations. Nothing about this prediction is affected.</p>
+        </div>
+
+        <div ng-if="content.cluster_description">
+            <h4>How this cluster was described in training <small ng-if="content.cluster_description.training_date">{{content.cluster_description.training_date}}</small></h4>
+            <dl class="dl-horizontal">
+                <dt>Characteristic</dt>
+                <dd class="wrap">{{content.cluster_description.primary_characteristic}}</dd>
+                <dt>Key indicators</dt>
+                <dd class="wrap">{{content.cluster_description.key_indicators}}</dd>
+                <dt ng-if="content.cluster_description.cluster_context">Context</dt>
+                <dd class="wrap" ng-if="content.cluster_description.cluster_context">{{content.cluster_description.cluster_context}}</dd>
+            </dl>
+        </div>
+
+        <div ng-if="content.prediction.services_read_as.length">
+            <h4>Services read as another port</h4>
+            <ul>
+                <li ng-repeat="s in content.prediction.services_read_as">Found on {{s.transport | lowercase}} port {{s.port}} and read as the service normally on port {{s.read_as_port}}</li>
+            </ul>
+        </div>
+
+        <div ng-if="content.signals.length">
+            <h4>Why the model placed it</h4>
+            <div ng-repeat="c in content.signals">
+                <strong>{{c.cluster_text}}</strong>
+                <table class="table table-condensed" ng-if="c.toward.length || c.away.length">
+                    <thead>
+                        <tr><th>Signal</th><th>Observed</th><th>Weight</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr ng-repeat="s in c.toward">
+                            <td>Toward: {{s.label}}</td>
+                            <td class="wrap">{{s.observed}} <span class="text-muted" ng-if="s.value_state == 'oov' || s.value_state == 'absent'">({{ {'oov': 'not seen in training', 'absent': 'not presented by the host'}[s.value_state] }})</span></td>
+                            <td>{{s.weight | number:2}}</td>
+                        </tr>
+                        <tr ng-repeat="s in c.away">
+                            <td>Away: {{s.label}}</td>
+                            <td class="wrap">{{s.observed}} <span class="text-muted" ng-if="s.value_state == 'oov' || s.value_state == 'absent'">({{ {'oov': 'not seen in training', 'absent': 'not presented by the host'}[s.value_state] }})</span></td>
+                            <td>{{s.weight | number:2}}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div ng-if="content.prediction.cluster_comparison.length">
+            <h4>Shared with the cluster</h4>
+            <table class="table table-condensed">
+                <thead>
+                    <tr><th>Field</th><th>Cluster value</th><th>Share of its hosts</th><th>This host</th><th></th></tr>
+                </thead>
+                <tbody>
+                    <tr ng-repeat="e in content.prediction.cluster_comparison">
+                        <td>{{e.label}}</td>
+                        <td class="wrap">{{e.cluster_value}}</td>
+                        <td>{{e.coverage * 100 | number:0}}%</td>
+                        <td class="wrap">{{e.host_value == null ? 'not reported' : e.host_value}}</td>
+                        <td>{{e.matches ? 'matches' : 'differs'}}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="panel panel-danger" ng-if="!success">
+    <div class="panel-heading">
+        <strong><i class="fa fa-warning"></i> ClusterHawk - Error for {{artifact.data}}</strong>
+    </div>
+    <div class="panel-body">
+        <dl class="dl-horizontal">
+            <dt>Error:</dt>
+            <dd class="wrap">{{content.errorMessage}}</dd>
+        </dl>
+    </div>
+</div>
