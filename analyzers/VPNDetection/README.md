@@ -1,6 +1,6 @@
 ### VPNDetection
 
-Check an IP address with [VPNDetection](https://vpndetection.io): whether it is a VPN, a privacy relay such as iCloud Private Relay, a Tor node, a residential, datacenter, mobile or public proxy, a hosting or CDN address, or a known bot, with the provider behind each where one is known, a confidence and the date the address was last seen as such.
+Check an IP address with [VPNDetection](https://vpndetection.io): whether it is a VPN, a privacy relay such as iCloud Private Relay, a Tor node, a residential, datacenter, ISP, mobile or public proxy, a hosting or CDN address, or a known bot, with the provider behind each where one is known, a confidence and the date the address was last seen as such.
 
 It works without an API key, unlimited ([terms](https://vpndetection.io/terms#no-key)), though without one the VPN flag goes after your first lookups. An API key goes in `key`: a free one keeps the VPN flag, and a paid one adds the proxy, hosting, CDN and bot flags, the providers, the region and city, the organization the address is registered to and its abuse contact. It is sent in the `Authorization` header, never in the URL. Private and reserved addresses are not looked up.
 
