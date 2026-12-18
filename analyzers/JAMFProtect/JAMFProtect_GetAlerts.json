@@ -1,0 +1,91 @@
+{
+  "name": "JAMFProtect_GetAlerts",
+  "version": "1.0",
+  "author": "Fabien Bloume, StrangeBee",
+  "url": "https://github.com/TheHive-Project/Cortex-Analyzers",
+  "license": "AGPL-V3",
+  "description": "Get recent JAMF Protect alerts (analytics matches, device control events, ...) for a hostname",
+  "dataTypeList": [
+    "hostname",
+    "fqdn"
+  ],
+  "baseConfig": "JAMFProtect",
+  "command": "JAMFProtect/JAMFProtect_GetAlerts.py",
+  "config": {
+    "check_tlp": false,
+    "max_tlp": 3
+  },
+  "configurationItems": [
+    {
+      "name": "base_url",
+      "description": "Address of your JAMF Protect tenant, without a trailing path",
+      "type": "string",
+      "multi": false,
+      "required": true,
+      "defaultValue": "https://mycompany.protect.jamfcloud.com"
+    },
+    {
+      "name": "client_id",
+      "description": "Client ID of a JAMF Protect API client",
+      "type": "string",
+      "multi": false,
+      "required": true,
+      "defaultValue": ""
+    },
+    {
+      "name": "password",
+      "description": "Password of that API client (not a user password). Its role needs Computers: Read and Alerts: Read",
+      "type": "string",
+      "multi": false,
+      "required": true,
+      "defaultValue": ""
+    },
+    {
+      "name": "page_size",
+      "description": "Number of items to fetch per GraphQL page",
+      "type": "number",
+      "multi": false,
+      "required": false,
+      "defaultValue": 100
+    },
+    {
+      "name": "days_back",
+      "description": "Only fetch alerts created within this many days (1 to 365)",
+      "type": "number",
+      "multi": false,
+      "required": false,
+      "defaultValue": 30
+    },
+    {
+      "name": "max_alerts",
+      "description": "Maximum number of alerts to fetch per matching computer (1 to 1000). The report says when this limit was reached",
+      "type": "number",
+      "multi": false,
+      "required": false,
+      "defaultValue": 200
+    },
+    {
+      "name": "status_filter",
+      "description": "Restrict results to these alert statuses (New, InProgress, Resolved, AutoResolved). Leave empty for all statuses.",
+      "type": "string",
+      "multi": true,
+      "required": false,
+      "defaultValue": []
+    }
+  ],
+  "integration_type": "external_api",
+  "registration_required": true,
+  "subscription_required": true,
+  "free_subscription": false,
+  "service_homepage": "https://www.jamf.com/products/jamf-protect/",
+  "service_logo": {
+    "path": "assets/jamfprotect.png",
+    "caption": "JAMF Protect logo"
+  },
+  "screenshots": [
+    {
+      "path": "assets/JAMFProtect_GetAlerts.png",
+      "caption": "JAMF Protect alerts: long report template"
+    }
+  ]
+}

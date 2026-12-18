@@ -1,0 +1,430 @@
+<style>
+    .jp-report .jp-facts { display: flex; flex-wrap: wrap; margin: 0 -5px 6px; }
+    .jp-report .jp-fact { flex: 1 1 140px; min-width: 0; margin: 0 5px 10px; padding: 8px 12px; border: 1px solid #e3e6ea; border-radius: 6px; background: #fafbfc; }
+    .jp-report .jp-fact-label { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: #777; }
+    .jp-report .jp-fact-value { font-size: 18px; font-weight: 600; word-break: break-word; }
+    .jp-report .jp-fact-sub { font-size: 12px; color: #777; }
+    .jp-report .jp-section { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #555; margin: 16px 0 6px; }
+    .jp-report .jp-section a { color: inherit; text-decoration: none; cursor: pointer; display: block; }
+    .jp-report .jp-mono { font-family: Menlo, Consolas, monospace; font-size: 12px; word-break: break-all; }
+    .jp-report .jp-none { color: #aaa; }
+    /* Label / value lists */
+    .jp-report table.jp-kv { width: 100%; table-layout: fixed; margin: 0; border-collapse: separate; border-spacing: 0; border: 1px solid #e3e6ea; border-radius: 6px; background: #fff; }
+    .jp-report table.jp-kv th { width: 140px; padding: 6px 10px 6px 12px; font-weight: normal; color: #6b7280; vertical-align: top; background: #fafbfc; border-top: 1px solid #eef0f3; border-right: 1px solid #eef0f3; }
+    .jp-report table.jp-kv td { padding: 6px 12px; word-break: break-word; border-top: 1px solid #eef0f3; }
+    .jp-report table.jp-kv tr:first-child > th, .jp-report table.jp-kv tr:first-child > td { border-top: 0; }
+    .jp-report table.jp-kv tr:first-child > th { border-top-left-radius: 5px; }
+    .jp-report table.jp-kv tr:last-child > th { border-bottom-left-radius: 5px; }
+    /* Data tables */
+    .jp-report table.jp-table { width: 100%; table-layout: fixed; margin: 0; border-collapse: separate; border-spacing: 0; border: 1px solid #e3e6ea; border-radius: 6px; background: #fff; }
+    .jp-report table.jp-table > thead > tr > th { padding: 8px 12px; background: #f4f6f8; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: #5f6b7a; text-align: left; border-bottom: 1px solid #e3e6ea; }
+    .jp-report table.jp-table > thead > tr > th:first-child { border-top-left-radius: 5px; }
+    .jp-report table.jp-table > thead > tr > th:last-child { border-top-right-radius: 5px; }
+    .jp-report table.jp-table > tbody > tr > td { padding: 9px 12px; vertical-align: top; word-break: break-word; border-top: 1px solid #eef0f3; }
+    .jp-report table.jp-table > tbody > tr:first-child > td { border-top: 0; }
+    .jp-report table.jp-table.jp-striped > tbody > tr:nth-child(even) > td { background: #fafbfc; }
+    .jp-report table.jp-table > tbody > tr:last-child > td:first-child { border-bottom-left-radius: 5px; }
+    .jp-report table.jp-table > tbody > tr:last-child > td:last-child { border-bottom-right-radius: 5px; }
+    .jp-report .jp-hash { font-family: Menlo, Consolas, monospace; font-size: 11px; word-break: break-all; }
+    .jp-report .jp-cmd { display: block; white-space: pre-wrap; word-break: break-all; padding: 6px 8px; background: #f7f7f9; border: 1px solid #e1e1e8; border-radius: 4px; color: #333; font-family: Menlo, Consolas, monospace; font-size: 12px; }
+    .jp-report .jp-role { display: inline-block; padding: 1px 8px; border-radius: 10px; background: #eef2f7; color: #3b4a5a; font-size: 11px; font-weight: 600; white-space: nowrap; }
+    /* Alert list: one clickable line per alert, severity shown as a stripe */
+    .jp-report table.jp-alerts > tbody > tr.jp-row { cursor: pointer; }
+    .jp-report table.jp-alerts > tbody > tr.jp-row > td { vertical-align: middle; padding-top: 10px; padding-bottom: 10px; }
+    .jp-report table.jp-alerts > tbody > tr.jp-row > td:first-child { border-left: 4px solid #ccc; }
+    .jp-report table.jp-alerts > tbody > tr.jp-row:hover > td, .jp-report table.jp-alerts > tbody > tr.jp-open > td { background: #f3f8fc; }
+    .jp-report tr.jp-sev-High > td:first-child { border-left-color: #d9534f !important; }
+    .jp-report tr.jp-sev-Medium > td:first-child { border-left-color: #f0ad4e !important; }
+    .jp-report tr.jp-sev-Low > td:first-child { border-left-color: #5bc0de !important; }
+    .jp-report tr.jp-sev-Informational > td:first-child { border-left-color: #999 !important; }
+    .jp-report tr.jp-closed > td { color: #777; }
+    .jp-report table.jp-alerts > tbody > tr > td.jp-detail { background: #fbfcfd; padding: 2px 18px 18px 22px; border-top: 0; border-left: 4px solid #dbe7f1; }
+</style>
+
+<div class="jp-report" ng-if="success">
+
+    <!-- How the observable was matched to a computer -->
+    <div class="alert alert-warning" ng-if="content.match == 'contains'" style="margin-bottom: 10px;">
+        <i class="fa fa-exclamation-triangle"></i>
+        <strong>Partial name match.</strong>
+        No computer is named exactly <b>{{ content.hostname }}</b>.
+        {{ content.matched_total }}{{ content.matched_total_is_minimum ? '+' : '' }} computer(s) have a name containing
+        "{{ content.match_term }}"<span ng-if="content.matched_truncated">; the first {{ content.matched_shown }} are shown</span>.
+        Check that the computer below is the one in your case.
+    </div>
+    <div class="alert alert-info" ng-if="content.match == 'short-name'" style="margin-bottom: 10px;">
+        <i class="fa fa-info-circle"></i>
+        Matched on the short name <b>{{ content.match_term }}</b> (the observable is <b>{{ content.hostname }}</b>).
+    </div>
+    <div class="alert alert-warning" ng-if="content.match != 'contains' && content.matched_total > 1" style="margin-bottom: 10px;">
+        <i class="fa fa-exclamation-triangle"></i>
+        {{ content.matched_total }} computers are enrolled under this name<span ng-if="content.matched_truncated">; the first {{ content.matched_shown }} are shown</span>.
+    </div>
+
+    <div class="panel" ng-repeat="c in content.computers" ng-class="c.counts.open > 0 && (c.counts.top_open_severity == 'High' || c.counts.top_open_severity == 'Medium') ? 'panel-warning' : 'panel-info'">
+        <div class="panel-heading">
+            <strong><i class="fa fa-bell"></i> JAMF Protect Alerts</strong>: <b>{{ c.hostName }}</b>
+            <span class="pull-right">
+                <span class="label" ng-class="c.counts.open > 0 ? 'label-danger' : 'label-default'">{{ c.counts.open }} open</span>
+                <span class="label label-default">{{ c.counts.total }}{{ c.alerts_truncated ? '+' : '' }} in {{ content.search.days_back }} days</span>
+            </span>
+        </div>
+        <div class="panel-body">
+
+            <!-- 1. Result in numbers, and what was searched -->
+            <div class="jp-facts">
+                <div class="jp-fact">
+                    <div class="jp-fact-label">Open alerts</div>
+                    <div class="jp-fact-value" ng-class="c.counts.open > 0 ? 'text-danger' : 'jp-none'">{{ c.counts.open }}</div>
+                    <div class="jp-fact-sub">New or In progress</div>
+                </div>
+                <div class="jp-fact">
+                    <div class="jp-fact-label">Highest open severity</div>
+                    <div class="jp-fact-value" ng-if="c.counts.top_open_severity">
+                        <span class="label" ng-class="{'High': 'label-danger', 'Medium': 'label-warning', 'Low': 'label-info'}[c.counts.top_open_severity] || 'label-default'">{{ c.counts.top_open_severity }}</span>
+                    </div>
+                    <div class="jp-fact-value jp-none" ng-if="!c.counts.top_open_severity">none</div>
+                </div>
+                <div class="jp-fact">
+                    <div class="jp-fact-label">Alerts found</div>
+                    <div class="jp-fact-value">{{ c.counts.total }}{{ c.alerts_truncated ? '+' : '' }}</div>
+                    <div class="jp-fact-sub" ng-if="c.counts.total > 0 && c.counts.open == 0">highest severity {{ c.counts.top_severity }}</div>
+                </div>
+                <div class="jp-fact" style="flex-grow: 2;">
+                    <div class="jp-fact-label">Searched</div>
+                    <div class="jp-fact-value" style="font-size: 15px; line-height: 25px;">Last {{ content.search.days_back }} days</div>
+                    <div class="jp-fact-sub">
+                        since {{ content.search.since | date:'yyyy-MM-dd HH:mm':'UTC' }} UTC &middot;
+                        <span ng-if="!content.search.status_filtered">all statuses</span>
+                        <span ng-if="content.search.status_filtered">only {{ content.search.statuses.join(', ') }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="alert alert-warning" ng-if="c.alerts_truncated" style="margin-bottom: 10px; padding: 8px 12px;">
+                <i class="fa fa-exclamation-triangle"></i> Only the first {{ content.search.max_alerts }} alerts were fetched (max_alerts setting): there are more.
+            </div>
+            <p class="text-muted" ng-if="c.counts.total == 0" style="margin-bottom: 0;">
+                <i class="fa fa-info-circle"></i> No alert on this Mac in the period searched. That is not proof the Mac is clean: check agent health with the Computer Report.
+            </p>
+
+            <!-- 2. One line per alert, worst first; click a line for its detail -->
+            <table class="jp-table jp-alerts" ng-if="c.alerts.length > 0">
+                <colgroup>
+                    <col style="width: 30px;"><col style="width: 105px;"><col style="width: 105px;"><col style="width: 140px;"><col><col style="width: 170px;"><col style="width: 36px;">
+                </colgroup>
+                <thead>
+                    <tr><th></th><th>Severity</th><th>Status</th><th>Created (UTC)</th><th>Alert</th><th>Agent response</th><th></th></tr>
+                </thead>
+                <tbody>
+                    <tr class="jp-row jp-sev-{{ a.severity }}" ng-class="{'jp-closed': !a.open, 'jp-open': a._open}" ng-repeat-start="a in c.alerts | limitTo: (c._showAll ? c.alerts.length : 25)" ng-init="a._open = $first && a.open" ng-click="a._open = !a._open" title="Show or hide the detail of this alert">
+                        <td><i class="fa" ng-class="a._open ? 'fa-chevron-down' : 'fa-chevron-right'"></i></td>
+                        <td><span class="label" ng-class="{'High': 'label-danger', 'Medium': 'label-warning', 'Low': 'label-info', 'Informational': 'label-default'}[a.severity] || 'label-default'">{{ a.severity }}</span></td>
+                        <td><span class="label" ng-class="{'New': 'label-danger', 'InProgress': 'label-warning', 'Resolved': 'label-success', 'AutoResolved': 'label-default'}[a.status] || 'label-default'">{{ a.status }}</span></td>
+                        <td>{{ a.created | date:'yyyy-MM-dd HH:mm':'UTC' }}</td>
+                        <td style="word-break: break-word;">
+                            <b>{{ a.headline || a.eventType }}</b>
+                            <div class="text-muted" style="font-size: 12px;">{{ a.eventType }}<span ng-if="a.evidence.analytic"> &middot; {{ a.evidence.analytic }}</span><span ng-if="a.evidence.process"> &middot; {{ a.evidence.process }}</span><span ng-if="a.evidence.user"> as {{ a.evidence.user }}</span></div>
+                        </td>
+                        <td>
+                            <span class="label label-success" ng-if="a.evidence.blocked">Blocked</span>
+                            <span class="label label-success" ng-if="a.evidence.quarantined">Quarantined</span>
+                            <span class="text-muted" ng-if="a.facts.outcome && !a.evidence.blocked && !a.evidence.quarantined">not blocked</span>
+                            <span class="jp-none" ng-if="!a.facts.outcome">&ndash;</span>
+                        </td>
+                        <td><a target="_blank" rel="noopener noreferrer" href="{{ a.link }}" ng-click="$event.stopPropagation()" title="Open this alert in JAMF Protect"><i class="fa fa-external-link"></i></a></td>
+                    </tr>
+                    <tr ng-repeat-end ng-if="a._open">
+                        <td class="jp-detail" colspan="7">
+
+
+                            <div class="row">
+                                <!-- Why the alert exists and what the agent did -->
+                                <div class="col-md-7">
+                                    <div class="jp-section"><i class="fa fa-crosshairs"></i> Detection</div>
+                                    <p class="jp-none" ng-if="!a.facts.analytics.length" style="margin: 0;">No analytic described in this event.</p>
+                                    <table class="jp-kv" ng-repeat="an in a.facts.analytics" ng-style="{'margin-top': $first ? '0' : '8px'}">
+                                        <tr>
+                                            <th>Analytic</th>
+                                            <td><b>{{ an.name }}</b><span ng-if="an.version != null" class="text-muted"> (version {{ an.version }})</span></td>
+                                        </tr>
+                                        <tr ng-if="an.description">
+                                            <th>Meaning</th>
+                                            <td>{{ an.description }}</td>
+                                        </tr>
+                                        <tr ng-if="an.reason">
+                                            <th>Why it matched</th>
+                                            <td>{{ an.reason }}</td>
+                                        </tr>
+                                        <tr ng-if="an.severity != null">
+                                            <th>Analytic severity</th>
+                                            <td>{{ an.severity }}</td>
+                                        </tr>
+                                        <tr ng-if="an.actions.length">
+                                            <th>Configured action</th>
+                                            <td>{{ an.actions.join(', ') }}</td>
+                                        </tr>
+                                        <tr ng-if="an.tags.length">
+                                            <th>Tags</th>
+                                            <td><span class="label label-info" style="margin-right: 3px; display: inline-block;" ng-repeat="t in an.tags">{{ t }}</span></td>
+                                        </tr>
+                                    </table>
+
+                                    <div class="jp-section" ng-if="a.facts.outcome"><i class="fa fa-shield"></i> Agent response</div>
+                                    <table class="jp-kv" ng-if="a.facts.outcome">
+                                        <tr>
+                                            <th>Blocked</th>
+                                            <td><span class="label" ng-class="a.facts.outcome.blocked ? 'label-success' : 'label-default'">{{ a.facts.outcome.blocked ? 'yes' : 'no' }}</span></td>
+                                        </tr>
+                                        <tr>
+                                            <th>Quarantined</th>
+                                            <td><span class="label" ng-class="a.facts.outcome.quarantined ? 'label-success' : 'label-default'">{{ a.facts.outcome.quarantined ? 'yes' : 'no' }}</span></td>
+                                        </tr>
+                                        <tr ng-if="a.facts.outcome.actions.length">
+                                            <th>Action taken</th>
+                                            <td>{{ a.facts.outcome.actions.join(', ') }}<span ng-if="a.facts.event.action_type" class="text-muted"> ({{ a.facts.event.action_type }})</span></td>
+                                        </tr>
+                                        <tr ng-if="a.facts.outcome.custom_analytic">
+                                            <th>Analytic origin</th>
+                                            <td>custom analytic</td>
+                                        </tr>
+                                    </table>
+                                </div>
+
+                                <!-- When, and on what -->
+                                <div class="col-md-5">
+                                    <div class="jp-section"><i class="fa fa-clock-o"></i> Timeline (UTC)</div>
+                                    <table class="jp-kv">
+                                        <tr>
+                                            <th>Event</th>
+                                            <td>
+                                                <b ng-if="a.eventTimestamp">{{ a.eventTimestamp | date:'yyyy-MM-dd HH:mm:ss':'UTC' }}</b>
+                                                <b ng-if="!a.eventTimestamp && a.facts.event.time">{{ a.facts.event.time | date:'yyyy-MM-dd HH:mm:ss':'UTC' }}</b>
+                                                <span class="jp-none" ng-if="!a.eventTimestamp && !a.facts.event.time">not reported</span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th>Received</th>
+                                            <td><span ng-if="a.received">{{ a.received | date:'yyyy-MM-dd HH:mm:ss':'UTC' }}</span><span class="jp-none" ng-if="!a.received">not reported</span></td>
+                                        </tr>
+                                        <tr>
+                                            <th>Alert created</th>
+                                            <td>{{ a.created | date:'yyyy-MM-dd HH:mm:ss':'UTC' }}</td>
+                                        </tr>
+                                        <tr ng-if="a.updated && a.updated != a.created">
+                                            <th>Last updated</th>
+                                            <td>{{ a.updated | date:'yyyy-MM-dd HH:mm:ss':'UTC' }}</td>
+                                        </tr>
+                                    </table>
+
+                                    <div class="jp-section"><i class="fa fa-laptop"></i> Context</div>
+                                    <table class="jp-kv">
+                                        <tr ng-if="a.facts.host.ips.length">
+                                            <th>IP address(es)</th>
+                                            <td>{{ a.facts.host.ips.join(', ') }}</td>
+                                        </tr>
+                                        <tr ng-if="a.facts.host.os">
+                                            <th>macOS at that time</th>
+                                            <td>{{ a.facts.host.os }}<span ng-if="a.facts.host.agent_version" class="text-muted"> &middot; agent {{ a.facts.host.agent_version }}</span></td>
+                                        </tr>
+                                        <tr ng-if="a.facts.host.serial">
+                                            <th>Serial number</th>
+                                            <td>{{ a.facts.host.serial }}</td>
+                                        </tr>
+                                        <tr ng-if="a.facts.related_users.length">
+                                            <th>Users involved</th>
+                                            <td><span ng-repeat="u in a.facts.related_users">{{ u.name || 'unnamed' }}<span class="text-muted" ng-if="u.id != null"> (uid {{ u.id }})</span>{{ $last ? '' : ', ' }}</span></td>
+                                        </tr>
+                                        <tr ng-if="a.facts.related_groups.length">
+                                            <th>Groups involved</th>
+                                            <td><span ng-repeat="g in a.facts.related_groups">{{ g.name || 'unnamed' }}<span class="text-muted" ng-if="g.id != null"> (gid {{ g.id }})</span>{{ $last ? '' : ', ' }}</span></td>
+                                        </tr>
+                                        <tr ng-if="a.plan.name">
+                                            <th>Plan</th>
+                                            <td>{{ a.plan.name }}<span ng-if="a.plan.id" class="text-muted"> (id {{ a.plan.id }})</span></td>
+                                        </tr>
+                                        <tr ng-if="a.facts.event.alert_type || a.facts.event.type">
+                                            <th>Type</th>
+                                            <td>{{ a.facts.event.alert_type }}<span ng-if="a.facts.event.alert_type && a.facts.event.type"> &middot; </span>{{ a.facts.event.type }}</td>
+                                        </tr>
+                                        <tr ng-if="a.tags.length">
+                                            <th>Alert tags</th>
+                                            <td><span class="label label-info" style="margin-right: 3px; display: inline-block;" ng-repeat="t in a.tags">{{ t }}</span></td>
+                                        </tr>
+                                        <tr ng-if="a.actions.length">
+                                            <th>Alert actions</th>
+                                            <td>{{ a.actions.join(', ') }}</td>
+                                        </tr>
+                                        <tr>
+                                            <th>Alert UUID</th>
+                                            <td class="jp-mono">{{ a.uuid }}</td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <!-- What ran -->
+                            <div ng-if="a.facts.command">
+                                <div class="jp-section"><i class="fa fa-terminal"></i> Command</div>
+                                <code class="jp-cmd">{{ a.facts.command }}</code>
+                                <div class="text-muted" ng-if="a.facts.working_directory" style="margin-top: 3px;">Working directory: {{ a.facts.working_directory }}</div>
+                            </div>
+
+                            <div ng-if="a.facts.processes.length">
+                                <div class="jp-section"><i class="fa fa-cogs"></i> Processes involved</div>
+                                <table class="jp-table">
+                                    <colgroup><col style="width: 125px;"><col><col style="width: 120px;"><col style="width: 110px;"><col style="width: 24%;"></colgroup>
+                                    <thead><tr><th>Role</th><th>Executable</th><th>User</th><th>PID / parent</th><th>Signature</th></tr></thead>
+                                    <tbody>
+                                        <tr ng-repeat="p in a.facts.processes">
+                                            <td><span class="jp-role">{{ p.role }}</span></td>
+                                            <td>
+                                                <div class="jp-mono" style="font-weight: 600;">{{ p.path || 'path not reported' }}</div>
+                                                <code class="jp-cmd" ng-if="p.command_line && p.command_line != p.path" style="margin-top: 3px; padding: 3px 6px;">{{ p.command_line }}</code>
+                                                <div ng-if="p.sha256" style="margin-top: 3px;"><span class="text-muted">SHA-256</span> <span class="jp-hash">{{ p.sha256 }}</span></div>
+                                                <div ng-if="p.sha1"><span class="text-muted">SHA-1</span> <span class="jp-hash">{{ p.sha1 }}</span></div>
+                                                <div ng-if="p.cdhash"><span class="text-muted">cdhash</span> <span class="jp-hash">{{ p.cdhash }}</span></div>
+                                                <div class="text-muted" ng-if="p.start_time || p.tty" style="font-size: 12px;"><span ng-if="p.start_time">started {{ p.start_time | date:'yyyy-MM-dd HH:mm:ss':'UTC' }} UTC</span><span ng-if="p.start_time && p.tty"> &middot; </span><span ng-if="p.tty">{{ p.tty }}</span></div>
+                                                <div class="text-muted" ng-if="p.file_size != null || p.file_created || p.file_modified" style="font-size: 12px;">executable<span ng-if="p.file_size != null"> {{ p.file_size | number }} bytes</span><span ng-if="p.file_created"> &middot; created {{ p.file_created | date:'yyyy-MM-dd HH:mm:ss':'UTC' }} UTC</span><span ng-if="p.file_modified"> &middot; modified {{ p.file_modified | date:'yyyy-MM-dd HH:mm:ss':'UTC' }} UTC</span></div>
+                                                <div ng-if="p.original_ppid != null" style="font-size: 12px;"><span class="label label-warning">re-parented</span> original parent PID {{ p.original_ppid }}</div>
+                                                <div class="text-muted" ng-if="p.session_id != null || p.exit_code != null || p.es_client" style="font-size: 12px;"><span ng-if="p.session_id != null" style="margin-right: 10px;">session {{ p.session_id }}</span><span ng-if="p.exit_code != null" style="margin-right: 10px;">exit code {{ p.exit_code }}</span><span ng-if="p.es_client">Endpoint Security client</span></div>
+                                            </td>
+                                            <td>{{ p.user || '' }}<span class="jp-none" ng-if="!p.user">&ndash;</span><div class="text-muted" ng-if="p.uid != null" style="font-size: 12px;">uid {{ p.uid }}</div></td>
+                                            <td>{{ p.pid != null ? p.pid : '' }}<span class="jp-none" ng-if="p.pid == null">&ndash;</span><span ng-if="p.ppid != null" class="text-muted"> / {{ p.ppid }}</span></td>
+                                            <td>
+                                                <span class="label label-default" ng-if="p.platform_binary === true">Apple platform binary</span>
+                                                <span class="label label-info" ng-if="p.platform_binary === false">not a platform binary</span>
+                                                <div ng-if="p.signing_id" class="jp-mono" style="margin-top: 3px;">{{ p.signing_id }}</div>
+                                                <div ng-if="p.signing_id || p.team_id" class="text-muted" style="font-size: 12px;">{{ p.team_id ? 'team ' + p.team_id : 'no team id' }}</div>
+                                                <div ng-if="p.signer_type" style="margin-top: 3px;"><span class="label" ng-class="{'label-default': p.signer_type == 'Apple' || p.signer_type == 'App Store', 'label-info': p.signer_type == 'Developer ID', 'label-warning': p.signer_type == 'Ad hoc' || p.signer_type == 'Unsigned'}">{{ p.signer_type }}</span></div>
+                                                <div ng-if="p.signing_status" class="text-muted" style="font-size: 12px;">{{ p.signing_status }}</div>
+                                                <div class="text-muted" ng-if="p.codesigning_flags || p.validation_category != null" style="font-size: 12px;"><span ng-if="p.codesigning_flags" style="margin-right: 10px;">flags {{ p.codesigning_flags }}</span><span ng-if="p.validation_category != null">validation category {{ p.validation_category }}</span></div>
+                                                <span class="jp-none" ng-if="p.platform_binary == null && !p.signing_id && !p.team_id && !p.signer_type">&ndash;</span>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <div ng-if="a.facts.related_files.length">
+                                <div class="jp-section"><i class="fa fa-file-o"></i> Files involved ({{ a.facts.related_files_total }})</div>
+                                <table class="jp-table">
+                                    <colgroup><col style="width: 125px;"><col><col style="width: 110px;"><col style="width: 24%;"></colgroup>
+                                    <thead><tr><th>Kind</th><th>File</th><th>Size</th><th>Signature</th></tr></thead>
+                                    <tbody>
+                                        <tr ng-repeat="f in a.facts.related_files">
+                                            <td><span class="jp-role">{{ f.kind }}</span></td>
+                                            <td>
+                                                <div class="jp-mono" style="font-weight: 600;">{{ f.path || 'path not reported' }}</div>
+                                                <div ng-if="f.sha256" style="margin-top: 3px;"><span class="text-muted">SHA-256</span> <span class="jp-hash">{{ f.sha256 }}</span></div>
+                                                <div ng-if="f.sha1"><span class="text-muted">SHA-1</span> <span class="jp-hash">{{ f.sha1 }}</span></div>
+                                                <div ng-if="f.downloaded_from"><span class="text-muted">Downloaded from</span> <span class="jp-mono">{{ f.downloaded_from }}</span></div>
+                                                <div ng-if="f.cdhash"><span class="text-muted">cdhash</span> <span class="jp-hash">{{ f.cdhash }}</span></div>
+                                                <div ng-if="f.downloaded || f.is_directory || f.is_app_bundle || f.is_screenshot" style="margin-top: 2px;"><span class="label label-warning" ng-if="f.downloaded" style="margin-right: 3px;">downloaded from the internet</span><span class="label label-default" ng-if="f.is_directory" style="margin-right: 3px;">directory</span><span class="label label-default" ng-if="f.is_app_bundle" style="margin-right: 3px;">app bundle</span><span class="label label-default" ng-if="f.is_screenshot">screenshot</span></div>
+                                                <div class="text-muted" ng-if="f.created || f.modified || f.changed" style="font-size: 12px;"><span ng-if="f.created" style="margin-right: 10px;">created {{ f.created | date:'yyyy-MM-dd HH:mm:ss':'UTC' }} UTC</span><span ng-if="f.modified" style="margin-right: 10px;">modified {{ f.modified | date:'yyyy-MM-dd HH:mm:ss':'UTC' }} UTC</span><span ng-if="f.changed">attributes changed {{ f.changed | date:'yyyy-MM-dd HH:mm:ss':'UTC' }} UTC</span></div>
+                                                <div class="text-muted" ng-if="f.owner_uid != null || f.attributes.length" style="font-size: 12px;"><span ng-if="f.owner_uid != null" style="margin-right: 10px;">owner uid {{ f.owner_uid }}</span><span ng-if="f.attributes.length">extended attributes: {{ f.attributes.join(', ') }}</span></div>
+                                            </td>
+                                            <td><span ng-if="f.size != null">{{ f.size | number }} bytes</span><span class="jp-none" ng-if="f.size == null">&ndash;</span></td>
+                                            <td>
+                                                <span class="label label-default" ng-if="f.platform_binary === true">Apple platform binary</span>
+                                                <span class="label label-info" ng-if="f.platform_binary === false">not a platform binary</span>
+                                                <div ng-if="f.signing_id" class="jp-mono" style="margin-top: 3px;">{{ f.signing_id }}</div>
+                                                <div ng-if="f.signing_id || f.team_id" class="text-muted" style="font-size: 12px;">{{ f.team_id ? 'team ' + f.team_id : 'no team id' }}</div>
+                                                <div ng-if="f.signer_type" style="margin-top: 3px;"><span class="label" ng-class="{'label-default': f.signer_type == 'Apple' || f.signer_type == 'App Store', 'label-info': f.signer_type == 'Developer ID', 'label-warning': f.signer_type == 'Ad hoc' || f.signer_type == 'Unsigned'}">{{ f.signer_type }}</span></div>
+                                                <div ng-if="f.signing_status" class="text-muted" style="font-size: 12px;">{{ f.signing_status }}</div>
+                                                <span class="jp-none" ng-if="f.platform_binary == null && !f.signing_id && !f.team_id && !f.signer_type">&ndash;</span>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                                <p class="text-muted" ng-if="a.facts.related_files_total > a.facts.related_files.length" style="margin: 4px 0 0;">{{ a.facts.related_files_total - a.facts.related_files.length }} more in the raw event.</p>
+                            </div>
+
+                            <div ng-if="a.facts.event_fields.length">
+                                <div class="jp-section"><i class="fa fa-list-ul"></i> Event detail<span ng-if="a.facts.event.type" style="font-weight: normal; text-transform: none;"> ({{ a.facts.event.type }})</span></div>
+                                <table class="jp-kv">
+                                    <tr ng-repeat="f in a.facts.event_fields">
+                                        <th class="jp-mono" style="width: 240px;">{{ f.name }}</th>
+                                        <td class="jp-mono">{{ f.value }}</td>
+                                    </tr>
+                                </table>
+                                <p class="text-muted" ng-if="a.facts.event_fields_total > a.facts.event_fields.length" style="margin: 4px 0 0;">{{ a.facts.event_fields_total - a.facts.event_fields.length }} more in the raw event.</p>
+                            </div>
+
+                            <div ng-if="!a.facts && !a.details && !a.details_omitted">
+                                <p class="jp-none" style="margin: 10px 0 0;">JAMF Protect returned no event data for this alert.</p>
+                            </div>
+
+                            <!-- Folded: process tree and raw event -->
+                            <div ng-if="a.facts.related_processes.length">
+                                <div class="jp-section">
+                                    <a href ng-click="a._tree = !a._tree"><i class="fa" ng-class="a._tree ? 'fa-chevron-down' : 'fa-chevron-right'"></i> Related processes ({{ a.facts.related_processes_total }})</a>
+                                </div>
+                                <table class="jp-table" ng-if="a._tree">
+                                    <colgroup><col style="width: 70px;"><col style="width: 70px;"><col><col style="width: 80px;"><col style="width: 150px;"></colgroup>
+                                    <thead><tr><th>PID</th><th>Parent</th><th>Process</th><th>User id</th><th>Started (UTC)</th></tr></thead>
+                                    <tbody>
+                                        <tr ng-repeat="p in a.facts.related_processes">
+                                            <td>{{ p.pid }}</td>
+                                            <td>{{ p.ppid }}</td>
+                                            <td>
+                                                <span class="jp-mono" style="font-weight: 600;">{{ p.path }}</span> <span class="label label-warning" ng-if="p.role == 'Target'">target</span>
+                                                <code class="jp-cmd" ng-if="p.command_line" style="margin-top: 3px; padding: 3px 6px;">{{ p.command_line }}</code>
+                                                <div ng-if="p.sha256"><span class="text-muted">SHA-256</span> <span class="jp-hash">{{ p.sha256 }}</span></div>
+                                                <div class="text-muted" ng-if="p.signing_id" style="font-size: 12px;">signed as {{ p.signing_id }}<span ng-if="p.team_id"> &middot; team {{ p.team_id }}</span></div>
+                                            </td>
+                                            <td>{{ p.uid }}</td>
+                                            <td>{{ p.start_time | date:'yyyy-MM-dd HH:mm:ss':'UTC' }}</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                                <p class="text-muted" ng-if="a._tree && a.facts.related_processes_total > a.facts.related_processes.length" style="margin: 4px 0 0;">{{ a.facts.related_processes_total - a.facts.related_processes.length }} more in the raw event.</p>
+                            </div>
+
+                            <div ng-if="a.details">
+                                <div class="jp-section">
+                                    <a href ng-click="a._expanded = !a._expanded"><i class="fa" ng-class="a._expanded ? 'fa-chevron-down' : 'fa-chevron-right'"></i> Raw event</a>
+                                </div>
+                                <pre ng-if="a._expanded" style="white-space: pre-wrap; max-height: 350px; overflow-y: auto; background: #f7f7f7; padding: 8px; border-radius: 3px; font-size: 12px; margin: 0;">{{ a.details | json }}</pre>
+                            </div>
+                            <p class="text-muted" ng-if="a.details_omitted" style="margin: 10px 0 0; font-size: 12px;">
+                                Raw event left out to keep this report small: open the alert in JAMF Protect to read it.
+                            </p>
+
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <p ng-if="c.alerts.length > 25 && !c._showAll" style="margin: 8px 0 0;">
+                Showing the 25 most important of {{ c.alerts.length }} (open first, then by severity, newest first).
+                <a href ng-click="c._showAll = true">Show all</a>
+            </p>
+        </div>
+    </div>
+
+    <div class="panel panel-default" ng-if="!content.found">
+        <div class="panel-heading">
+            <strong><i class="fa fa-search"></i> JAMF Protect Alerts</strong>: no computer named <b>{{ content.hostname }}</b> in JAMF Protect
+        </div>
+        <div class="panel-body">
+            <p style="margin-bottom: 4px;">
+                Searched for the exact name<span ng-if="content.match_term && content.match_term != content.hostname">, the short name <b>{{ content.match_term }}</b></span><span ng-if="content.substring_searched"> and any computer name containing "{{ content.match_term }}"</span>.
+                <span ng-if="content.substring_searched === false">The value is too short to be searched as part of a name.</span>
+            </p>
+            <p class="text-muted" style="margin-bottom: 0;">
+                Either this device is not enrolled in this JAMF Protect tenant (not a Mac, not managed, or belongs to someone else), or it is enrolled under another name.
+            </p>
+        </div>
+    </div>
+
+</div>
+
+<div class="panel panel-danger" ng-if="!success">
+    <div class="panel-heading">
+        <strong><i class="fa fa-times-circle"></i> JAMF Protect Alerts</strong>: the analyzer failed<span ng-if="artifact.data"> for <b>{{ artifact.data }}</b></span>
+    </div>
+    <div class="panel-body" style="word-wrap: break-word; overflow-wrap: anywhere;">
+        {{ content.errorMessage || "No error message was returned. See the job log in Cortex." }}
+    </div>
+</div>

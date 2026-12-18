@@ -1,0 +1,189 @@
+<style>
+    .jp-report .jp-facts { display: flex; flex-wrap: wrap; margin: 0 -5px 6px; }
+    .jp-report .jp-fact { flex: 1 1 130px; min-width: 0; margin: 0 5px 10px; padding: 8px 12px; border: 1px solid #e3e6ea; border-radius: 6px; background: #fafbfc; }
+    .jp-report .jp-fact-label { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: #777; }
+    .jp-report .jp-fact-value { font-size: 20px; font-weight: 600; word-break: break-word; }
+    .jp-report .jp-fact-sub { font-size: 12px; color: #777; }
+    .jp-report .jp-section { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #555; margin: 16px 0 6px; }
+    .jp-report .jp-section a { color: inherit; text-decoration: none; cursor: pointer; display: block; }
+    .jp-report .jp-mono { font-family: Menlo, Consolas, monospace; font-size: 12px; word-break: break-all; }
+    .jp-report .jp-none { color: #aaa; }
+    /* Label / value lists */
+    .jp-report table.jp-kv { width: 100%; table-layout: fixed; margin: 0; border-collapse: separate; border-spacing: 0; border: 1px solid #e3e6ea; border-radius: 6px; background: #fff; }
+    .jp-report table.jp-kv th { width: 160px; padding: 6px 10px 6px 12px; font-weight: normal; color: #6b7280; vertical-align: top; background: #fafbfc; border-top: 1px solid #eef0f3; border-right: 1px solid #eef0f3; }
+    .jp-report table.jp-kv td { padding: 6px 12px; word-break: break-word; border-top: 1px solid #eef0f3; }
+    .jp-report table.jp-kv tr:first-child > th, .jp-report table.jp-kv tr:first-child > td { border-top: 0; }
+    .jp-report table.jp-kv tr:first-child > th { border-top-left-radius: 5px; }
+    .jp-report table.jp-kv tr:last-child > th { border-bottom-left-radius: 5px; }
+    /* Data tables */
+    .jp-report table.jp-table { width: 100%; table-layout: fixed; margin: 0; border-collapse: separate; border-spacing: 0; border: 1px solid #e3e6ea; border-radius: 6px; background: #fff; }
+    .jp-report table.jp-table > thead > tr > th { padding: 8px 12px; background: #f4f6f8; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: #5f6b7a; text-align: left; border-bottom: 1px solid #e3e6ea; }
+    .jp-report table.jp-table > thead > tr > th:first-child { border-top-left-radius: 5px; }
+    .jp-report table.jp-table > thead > tr > th:last-child { border-top-right-radius: 5px; }
+    .jp-report table.jp-table > tbody > tr > td { padding: 9px 12px; vertical-align: top; word-break: break-word; border-top: 1px solid #eef0f3; }
+    .jp-report table.jp-table > tbody > tr:first-child > td { border-top: 0; }
+    .jp-report table.jp-table.jp-striped > tbody > tr:nth-child(even) > td { background: #fafbfc; }
+    .jp-report table.jp-table > tbody > tr:last-child > td:first-child { border-bottom-left-radius: 5px; }
+    .jp-report table.jp-table > tbody > tr:last-child > td:last-child { border-bottom-right-radius: 5px; }
+    .jp-report .jp-footnote { margin: 12px 0 0; font-size: 12px; color: #777; }
+    .jp-report .jp-tag { display: inline-block; margin: 0 3px 2px 0; padding: 1px 7px; border: 1px solid #d5dae0; border-radius: 10px; background: #f4f6f8; font-size: 11px; color: #4b5563; white-space: nowrap; }
+</style>
+
+<div class="jp-report" ng-if="success">
+
+    <!-- How the observable was matched to a computer -->
+    <div class="alert alert-warning" ng-if="content.match == 'contains'" style="margin-bottom: 10px;">
+        <i class="fa fa-exclamation-triangle"></i>
+        <strong>Partial name match.</strong>
+        No computer is named exactly <b>{{ content.hostname }}</b>.
+        {{ content.matched_total }}{{ content.matched_total_is_minimum ? '+' : '' }} computer(s) have a name containing
+        "{{ content.match_term }}"<span ng-if="content.matched_truncated">; the first {{ content.matched_shown }} are shown</span>.
+        Check that the computer below is the one in your case.
+    </div>
+    <div class="alert alert-info" ng-if="content.match == 'short-name'" style="margin-bottom: 10px;">
+        <i class="fa fa-info-circle"></i>
+        Matched on the short name <b>{{ content.match_term }}</b> (the observable is <b>{{ content.hostname }}</b>).
+    </div>
+    <div class="alert alert-warning" ng-if="content.match != 'contains' && content.matched_total > 1" style="margin-bottom: 10px;">
+        <i class="fa fa-exclamation-triangle"></i>
+        {{ content.matched_total }} computers are enrolled under this name<span ng-if="content.matched_truncated">; the first {{ content.matched_shown }} are shown</span>.
+    </div>
+
+    <div class="panel panel-info" ng-repeat="c in content.computers" ng-init="s = c.complianceSummary; evaluated = s.compliant + s.noncompliant">
+        <div class="panel-heading">
+            <strong><i class="fa fa-check-square-o"></i> JAMF Protect Compliance Report</strong>: <b>{{ c.hostName }}</b>
+            <span class="pull-right" ng-if="evaluated > 0">
+                <span class="label" ng-class="s.noncompliant > 0 ? 'label-warning' : 'label-success'">{{ s.noncompliant }} failed</span>
+                <span class="label label-default">{{ s.compliant }} passed</span>
+            </span>
+        </div>
+        <div class="panel-body">
+
+            <!-- Nothing was evaluated: say so, it is not a clean result -->
+            <div class="alert alert-info" ng-if="evaluated == 0" style="margin-bottom: 0;">
+                <strong><i class="fa fa-question-circle"></i> No compliance result for this Mac.</strong>
+                <div>
+                    JAMF Protect has evaluated no control on it<span ng-if="s.disabled">: {{ s.disabled }} control(s) are disabled in the tenant</span><span ng-if="!c.insightsUpdated">, and insights were never collected</span>. This is missing data, not a clean result.
+                </div>
+            </div>
+
+            <div ng-if="evaluated > 0">
+
+                <!-- 1. Result in numbers -->
+                <div class="jp-facts">
+                    <div class="jp-fact">
+                        <div class="jp-fact-label">Failed</div>
+                        <div class="jp-fact-value" ng-class="s.noncompliant > 0 ? 'text-danger' : 'text-success'">{{ s.noncompliant }}</div>
+                    </div>
+                    <div class="jp-fact">
+                        <div class="jp-fact-label">Passed</div>
+                        <div class="jp-fact-value text-success">{{ s.compliant }}</div>
+                    </div>
+                    <div class="jp-fact">
+                        <div class="jp-fact-label">Disabled</div>
+                        <div class="jp-fact-value" ng-class="{'jp-none': !s.disabled}">{{ s.disabled }}</div>
+                        <div class="jp-fact-sub">not evaluated</div>
+                    </div>
+                    <div class="jp-fact" style="flex-grow: 2;">
+                        <div class="jp-fact-label">Evaluated</div>
+                        <div class="jp-fact-value" style="font-size: 16px; line-height: 28px;" ng-if="c.insightsUpdated">{{ c.insightsUpdated | date:'yyyy-MM-dd HH:mm':'UTC' }} UTC</div>
+                        <div class="jp-fact-value jp-none" style="font-size: 16px; line-height: 28px;" ng-if="!c.insightsUpdated">date not reported</div>
+                        <div class="jp-fact-sub">{{ s.total }} hardening controls in the tenant</div>
+                    </div>
+                </div>
+
+                <div class="progress" style="height: 10px; margin-bottom: 6px;">
+                    <div class="progress-bar progress-bar-danger" style="width: {{ 100 * s.noncompliant / s.total }}%;"></div>
+                    <div class="progress-bar progress-bar-success" style="width: {{ 100 * s.compliant / s.total }}%;"></div>
+                </div>
+
+                <p class="text-muted" ng-if="c.insightsStatsUnknown > 0" style="margin: 8px 0 0;">
+                    <i class="fa fa-info-circle"></i> JAMF Protect could not evaluate {{ c.insightsStatsUnknown }} of these controls on this Mac (its own count: {{ c.insightsStatsFail }} failed, {{ c.insightsStatsPass }} passed). Controls it could not evaluate are listed with the failed ones.
+                </p>
+
+                <!-- 2. What failed, and what each control checks -->
+                <div ng-if="s.noncompliant > 0">
+                    <div class="jp-section"><i class="fa fa-times-circle text-danger"></i> Failed controls ({{ s.noncompliant }})</div>
+                    <table class="jp-table jp-striped">
+                        <colgroup><col style="width: 26%;"><col style="width: 14%;"><col style="width: 16%;"><col></colgroup>
+                        <thead>
+                            <tr><th>Control</th><th>Section</th><th>Reference</th><th>What it checks</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr ng-repeat="ctrl in s.controls | filter:{status:'fail'}:true">
+                                <td><b>{{ ctrl.label }}</b></td>
+                                <td>{{ ctrl.section }}</td>
+                                <td><span class="jp-tag" ng-repeat="t in ctrl.tags">{{ t }}</span></td>
+                                <td>{{ ctrl.description || '' }}<span class="jp-none" ng-if="!ctrl.description">No description provided.</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p ng-if="s.noncompliant == 0" style="margin: 12px 0 0;"><i class="fa fa-check-circle text-success"></i> Every evaluated control passed.</p>
+
+                <!-- 3. The rest, folded -->
+                <div ng-if="s.compliant > 0">
+                    <div class="jp-section">
+                        <a href ng-click="c._showPassed = !c._showPassed"><i class="fa" ng-class="c._showPassed ? 'fa-chevron-down' : 'fa-chevron-right'"></i> Passed controls ({{ s.compliant }})</a>
+                    </div>
+                    <table class="jp-table jp-striped" ng-if="c._showPassed">
+                        <colgroup><col style="width: 60%;"><col></colgroup>
+                        <thead><tr><th>Control</th><th>Section</th></tr></thead>
+                        <tbody>
+                            <tr ng-repeat="ctrl in s.controls | filter:{status:'pass'}:true">
+                                <td><i class="fa fa-check text-success"></i> {{ ctrl.label }}</td>
+                                <td>{{ ctrl.section }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div ng-if="s.disabled > 0">
+                    <div class="jp-section">
+                        <a href ng-click="c._showDisabled = !c._showDisabled"><i class="fa" ng-class="c._showDisabled ? 'fa-chevron-down' : 'fa-chevron-right'"></i> Disabled controls, not evaluated ({{ s.disabled }})</a>
+                    </div>
+                    <table class="jp-table jp-striped" ng-if="c._showDisabled">
+                        <colgroup><col style="width: 60%;"><col></colgroup>
+                        <thead><tr><th>Control</th><th>Section</th></tr></thead>
+                        <tbody>
+                            <tr ng-repeat="ctrl in s.controls | filter:{status:'disabled'}:true">
+                                <td><i class="fa fa-ban text-muted"></i> {{ ctrl.label }}</td>
+                                <td>{{ ctrl.section }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <p class="jp-footnote">
+                    These are configuration checks, not detections.
+                    Serial {{ c.serial || 'not reported' }}<span ng-if="c.uuid"> &middot; JAMF Protect UUID {{ c.uuid }}</span>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel panel-default" ng-if="!content.found">
+        <div class="panel-heading">
+            <strong><i class="fa fa-search"></i> JAMF Protect Compliance Report</strong>: no computer named <b>{{ content.hostname }}</b> in JAMF Protect
+        </div>
+        <div class="panel-body">
+            <p style="margin-bottom: 4px;">
+                Searched for the exact name<span ng-if="content.match_term && content.match_term != content.hostname">, the short name <b>{{ content.match_term }}</b></span><span ng-if="content.substring_searched"> and any computer name containing "{{ content.match_term }}"</span>.
+                <span ng-if="content.substring_searched === false">The value is too short to be searched as part of a name.</span>
+            </p>
+            <p class="text-muted" style="margin-bottom: 0;">
+                Either this device is not enrolled in this JAMF Protect tenant (not a Mac, not managed, or belongs to someone else), or it is enrolled under another name.
+            </p>
+        </div>
+    </div>
+
+</div>
+
+<div class="panel panel-danger" ng-if="!success">
+    <div class="panel-heading">
+        <strong><i class="fa fa-times-circle"></i> JAMF Protect Compliance Report</strong>: the analyzer failed<span ng-if="artifact.data"> for <b>{{ artifact.data }}</b></span>
+    </div>
+    <div class="panel-body" style="word-wrap: break-word; overflow-wrap: anywhere;">
+        {{ content.errorMessage || "No error message was returned. See the job log in Cortex." }}
+    </div>
+</div>
