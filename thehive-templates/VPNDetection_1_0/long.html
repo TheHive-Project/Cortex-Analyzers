@@ -17,13 +17,14 @@
                     <span class="label label-warning" ng-if="content.is_tor">Tor</span>
                     <span class="label label-warning" ng-if="content.is_resproxy">Residential proxy</span>
                     <span class="label label-warning" ng-if="content.is_dcproxy">Datacenter proxy</span>
+                    <span class="label label-warning" ng-if="content.is_ispproxy">ISP proxy</span>
                     <span class="label label-warning" ng-if="content.is_mobproxy">Mobile proxy</span>
                     <span class="label label-warning" ng-if="content.is_pubproxy">Public proxy</span>
                     <span class="label label-info" ng-if="content.is_hosting">Hosting</span>
                     <span class="label label-info" ng-if="content.is_cdn">CDN</span>
                     <span class="label label-info" ng-if="content.is_bot">Bot</span>
                     <span class="label label-info" ng-if="content.is_anycast">Anycast</span>
-                    <span ng-if="!(content.is_vpn || content.is_relay || content.is_tor || content.is_resproxy || content.is_dcproxy || content.is_mobproxy || content.is_pubproxy || content.is_hosting || content.is_cdn || content.is_bot || content.is_anycast)">None</span>
+                    <span ng-if="!(content.is_vpn || content.is_relay || content.is_tor || content.is_resproxy || content.is_dcproxy || content.is_ispproxy || content.is_mobproxy || content.is_pubproxy || content.is_hosting || content.is_cdn || content.is_bot || content.is_anycast)">None</span>
                 </td>
             </tr>
             <tr ng-if="content.is_vpn">
@@ -64,6 +65,14 @@
                     <span ng-if="content.dcproxy.provider_name || content.dcproxy.provider">{{content.dcproxy.provider_name || content.dcproxy.provider}}</span>
                     <span ng-if="content.dcproxy.confidence">({{content.dcproxy.confidence}} confidence)</span>
                     <span ng-if="content.dcproxy.last_seen">last seen {{content.dcproxy.last_seen}}</span>
+                </td>
+            </tr>
+            <tr ng-if="content.is_ispproxy">
+                <th>ISP proxy</th>
+                <td>
+                    <span ng-if="content.ispproxy.provider_name || content.ispproxy.provider">{{content.ispproxy.provider_name || content.ispproxy.provider}}</span>
+                    <span ng-if="content.ispproxy.confidence">({{content.ispproxy.confidence}} confidence)</span>
+                    <span ng-if="content.ispproxy.last_seen">last seen {{content.ispproxy.last_seen}}</span>
                 </td>
             </tr>
             <tr ng-if="content.is_mobproxy">

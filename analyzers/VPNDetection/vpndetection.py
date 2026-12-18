@@ -16,6 +16,7 @@ DETECTIONS = (
     ("tor", "Tor", "suspicious"),
     ("resproxy", "ResidentialProxy", "suspicious"),
     ("dcproxy", "DatacenterProxy", "suspicious"),
+    ("ispproxy", "ISPProxy", "suspicious"),
     ("mobproxy", "MobileProxy", "suspicious"),
     ("pubproxy", "PublicProxy", "suspicious"),
     ("hosting", "Hosting", "info"),
@@ -23,7 +24,7 @@ DETECTIONS = (
     ("bot", "Bot", "info"),
 )
 # Flags an answer may leave out, which must not read as a clean address.
-UNCHECKED_FLAGS = ("vpn", "hosting", "cdn", "resproxy", "dcproxy", "mobproxy", "pubproxy", "bot")
+UNCHECKED_FLAGS = ("vpn", "hosting", "cdn", "resproxy", "dcproxy", "ispproxy", "mobproxy", "pubproxy", "bot")
 
 
 class VPNDetectionAnalyzer(Analyzer):
