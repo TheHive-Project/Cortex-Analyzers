@@ -75,14 +75,20 @@ class NessusAnalyzer(Analyzer):
             self.error('Invalid data type')
 
         if self.allowed_networks is not None:
+            # Nessus scans the name itself, so every address the name resolves to must be allowed,
+            # not only the first IPv4 address that gethostbyname returns.
             if self.data_type == 'fqdn':
-                address = IPAddress(socket.gethostbyname(data))
-            else:
                 try:
-                    address = IPAddress(data)
-                except Exception as e:
-                    self.error("{}".format(e))
-            if not any(address in IPNetwork(network) for network in self.allowed_networks):
+                    addresses = {info[4][0].split('%')[0] for info in socket.getaddrinfo(data, None)}
+                except socket.gaierror as e:
+                    self.error("Cannot resolve {}: {}".format(data, e))
+            else:
+                addresses = {data}
+            try:
+                addresses = [IPAddress(address) for address in addresses]
+            except Exception as e:
+                self.error("{}".format(e))
+            if not all(any(address in IPNetwork(network) for network in self.allowed_networks) for address in addresses):
                 self.error('Invalid target: not in any allowed network')
 
         scanner_args = {
