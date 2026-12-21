@@ -398,6 +398,7 @@ class AnyRunAnalyzer(Analyzer):
             "opt_automated_interactivity": self.get_param(
                 "config.opt_automated_interactivity", None, None
             ),
+            "obj_ext_browser": self.get_param("config.obj_ext_browser", None, None),
             "obj_ext_extension": self.get_param("config.obj_ext_extension", None, None),
             "user_tags": self.get_param("config.user_tags", None, None),
             "opt_timeout": self.get_param("config.opt_timeout", None, None),
