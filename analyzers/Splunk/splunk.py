@@ -194,7 +194,9 @@ class Splunk(Analyzer):
 
     def SplunkOtherSearch(self, data):
  
-        kwargs_savedsearch = {"args."+self.data_type: data, "args.type": self.data_type, "output_mode": "xml"}
+        # TheHive sends mail-subject, the saved searches read $args.mail_subject$
+        data_type = "mail_subject" if self.data_type == "mail-subject" else self.data_type
+        kwargs_savedsearch = {"args."+data_type: data, "args.type": data_type, "output_mode": "xml"}
         self.SplunkSearch(**kwargs_savedsearch)
 
 
@@ -251,7 +253,7 @@ class Splunk(Analyzer):
             self.SplunkURLSearch(data)
         elif self.data_type == 'ip':
             self.SplunkIPSearch(data)
-        elif self.data_type in ['user-agent','uri_path','domain','fqdn','hash','file','filename','mail_subject','mail','email','registry','other']:
+        elif self.data_type in ['user-agent','uri_path','domain','fqdn','hash','file','filename','mail_subject','mail-subject','mail','email','registry','other']:
             self.SplunkOtherSearch(data)
         else:
             self.error('Invalid Datatype')
