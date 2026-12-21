@@ -24,8 +24,9 @@ class NessusAnalyzer(Analyzer):
             'config.policy', None, 'Missing Nessus scanner policy')
         self.ca_bundle = self.get_param(
             'config.ca_bundle')
+        # Nessus.json declares allowed_network; keep reading the old name too
         self.allowed_networks = self.get_param(
-            'config.allowed_networks')
+            'config.allowed_network', self.get_param('config.allowed_networks'))
 
     def summary(self, raw):
         summary = {}
