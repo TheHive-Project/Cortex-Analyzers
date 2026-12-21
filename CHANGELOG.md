@@ -1,8 +1,24 @@
 # Changelog
 
+## [3.11.1](https://github.com/TheHive-Project/Cortex-Analyzers/tree/3.11.1) (2026-12-21)
+
+[Full Changelog](https://github.com/TheHive-Project/Cortex-Analyzers/compare/3.11.0...3.11.1)
+
+**Merged pull requests:**
+
+- CuckooSandbox: verify the server with the CA file of cert\_path [\#1587](https://github.com/TheHive-Project/Cortex-Analyzers/pull/1587) ([gorkemhayan](https://github.com/gorkemhayan))
+- AnyRun: pass the configured browser to URL analyses [\#1586](https://github.com/TheHive-Project/Cortex-Analyzers/pull/1586) ([gorkemhayan](https://github.com/gorkemhayan))
+- Nessus: read the allowed\_network setting declared in Nessus.json [\#1585](https://github.com/TheHive-Project/Cortex-Analyzers/pull/1585) ([gorkemhayan](https://github.com/gorkemhayan))
+- Splunk: search mail-subject observables as mail\_subject [\#1584](https://github.com/TheHive-Project/Cortex-Analyzers/pull/1584) ([gorkemhayan](https://github.com/gorkemhayan))
+- VPNDetection: report ISP proxies [\#1582](https://github.com/TheHive-Project/Cortex-Analyzers/pull/1582) ([UmanShahzad](https://github.com/UmanShahzad))
+
 ## [3.11.0](https://github.com/TheHive-Project/Cortex-Analyzers/tree/3.11.0) (2026-12-18)
 
 [Full Changelog](https://github.com/TheHive-Project/Cortex-Analyzers/compare/3.10.7...3.11.0)
+
+**Closed issues:**
+
+- \[Bug\] EchoTrail\_1\_0 returns HTTP 401 — incompatible with current EchoTrail API [\#1506](https://github.com/TheHive-Project/Cortex-Analyzers/issues/1506)
 
 **Merged pull requests:**
 
