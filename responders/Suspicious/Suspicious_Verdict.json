@@ -22,6 +22,21 @@
       "type": "string",
       "multi": false,
       "required": true
+    },
+    {
+      "name": "verify_ssl",
+      "description": "Verify the TLS certificate of the Suspicious server. For a server with a self-signed or private certificate, give its CA in cert_path instead of turning this off: false disables the check.",
+      "type": "boolean",
+      "multi": false,
+      "required": false,
+      "defaultValue": true
+    },
+    {
+      "name": "cert_path",
+      "description": "Path to the CA file used to verify the TLS certificate of the Suspicious server, when it is not signed by a CA that the Cortex host trusts.",
+      "type": "string",
+      "multi": false,
+      "required": false
     }
   ]
 }

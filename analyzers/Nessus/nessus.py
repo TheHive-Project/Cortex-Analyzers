@@ -24,6 +24,7 @@ class NessusAnalyzer(Analyzer):
             'config.policy', None, 'Missing Nessus scanner policy')
         self.ca_bundle = self.get_param(
             'config.ca_bundle')
+        self.verify_ssl = self.get_param('config.verify_ssl', True)
         # Nessus.json declares allowed_network; keep reading the old name too
         self.allowed_networks = self.get_param(
             'config.allowed_network', self.get_param('config.allowed_networks'))
@@ -92,7 +93,7 @@ class NessusAnalyzer(Analyzer):
         }
         if self.ca_bundle is not None:
             scanner_args.update({'ca_bundle': self.ca_bundle})
-        else:
+        elif not self.verify_ssl:
             scanner_args.update({'insecure': True})
 
         try:
