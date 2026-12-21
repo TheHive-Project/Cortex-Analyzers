@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 from cortexutils.responder import Responder
+import json
 import requests
 import ipaddress
 
@@ -27,7 +28,8 @@ class Wazuh(Responder):
                self.error({'message': "Not a valid IPv4/IPv6 address!"})
        else: 
            self.error({'message': "Not a valid IPv4/IPv6 address!"})
-       payload = '{"command":"firewall-drop.sh", "arguments": ["-", "' +  self.observable + '", "' + self.wazuh_alert_id + '", "' + self.wazuh_rule_id + '", "' + self.wazuh_agent_id + '", "var/log/test.log"], "custom": "True"}'
+       # json.dumps escapes the case custom fields, so a quote in one of them cannot add keys to the request
+       payload = json.dumps({"command": "firewall-drop.sh", "arguments": ["-", self.observable, self.wazuh_alert_id, self.wazuh_rule_id, self.wazuh_agent_id, "var/log/test.log"], "custom": "True"})
        r = requests.put(self.wazuh_manager + '/active-response/' + self.wazuh_agent_id, headers=headers, data=payload, verify=False, auth=auth)
        if r.status_code == 200:
            self.report({'message': "Added DROP rule for " + self.observable  })
