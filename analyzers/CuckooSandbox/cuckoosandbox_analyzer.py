@@ -17,6 +17,10 @@ class CuckooSandboxAnalyzer(Analyzer):
         # self.analysistimeout = self.get_param('config.analysistimeout', 30*60, None)
         # self.networktimeout = self.get_param('config.networktimeout', 30, None)
         self.verify_ssl = self.get_param('config.verifyssl', True, None)
+        # requests checks the server against the CA file of cert_path when one is set
+        cert_path = self.get_param('config.cert_path', None, None)
+        if self.verify_ssl and cert_path:
+            self.verify_ssl = cert_path
         if not self.verify_ssl:
             from requests.packages.urllib3.exceptions import InsecureRequestWarning
             requests.packages.urllib3.disable_warnings(InsecureRequestWarning)
