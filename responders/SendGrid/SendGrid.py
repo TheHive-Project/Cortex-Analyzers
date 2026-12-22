@@ -53,7 +53,7 @@ class SendGrid(Responder):
             if to_emails == []:
                 self.error('recipient address not found in alert observables')
         else:
-            self.error('Invalid data type %' % self.data_type)
+            self.error('Invalid data type %s' % self.data_type)
 
         if to_emails != []:
             # build the message content that we'll deliver
@@ -65,7 +65,9 @@ class SendGrid(Responder):
 
                 self.report({'message': 'message sent'})
             except Exception as e:
-                self.report({'message': 'exception raised'})
+                # the body of an HTTP error has the reason that SendGrid gave
+                reason = getattr(e, 'body', b'').decode('utf-8', 'replace')
+                self.error(('Could not send the message: %s %s' % (e, reason)).strip())
         else:
             self.report({'message': 'no destination email addresses found'})
 
