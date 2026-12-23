@@ -1,0 +1,119 @@
+<!-- Success -->
+<div ng-if="success">
+    <div class="panel" ng-class="{'malicious': 'panel-danger', 'suspicious': 'panel-warning', 'clean': 'panel-success'}[content.verdict] || 'panel-info'">
+        <div class="panel-heading">
+            MaldocTrace report for <strong>{{(artifact.data || artifact.attachment.name) | fang}}</strong>
+        </div>
+        <div class="panel-body">
+            <dl class="dl-horizontal">
+                <dt>Verdict</dt>
+                <dd><strong>{{content.verdict}}</strong> ({{content.risk_score}}/100)</dd>
+                <dt>Reasons</dt>
+                <dd ng-repeat="r in content.verdict_reasons track by $index">{{r | fang}}</dd>
+                <dd ng-if="!content.verdict_reasons.length">-</dd>
+                <dt>Format</dt>
+                <dd>{{content.format}}</dd>
+                <dt>Analysis</dt>
+                <dd>{{content.status}}, MaldocTrace {{content.tool_version}}</dd>
+                <dt>SHA-256</dt>
+                <dd>{{content.sha256}}</dd>
+                <dt ng-if="content.attack.length">ATT&amp;CK</dt>
+                <dd ng-if="content.attack.length">{{content.attack.join(', ')}}</dd>
+            </dl>
+        </div>
+    </div>
+
+    <div class="panel panel-info" ng-if="content.commands.length">
+        <div class="panel-heading">Commands the file would run</div>
+        <div class="panel-body">
+            <div ng-repeat="c in content.commands track by $index">
+                <strong>{{c.kind}}</strong> in {{c.file}}
+                <span class="text-muted" ng-if="c.attack.length">{{c.attack.join(', ')}}</span>
+                <pre style="white-space: pre-wrap; word-break: break-all;">{{c.command_line | fang}}</pre>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel panel-info" ng-if="content.malware_configs.length">
+        <div class="panel-heading">Malware configuration</div>
+        <div class="panel-body">
+            <dl class="dl-horizontal" ng-repeat="m in content.malware_configs track by $index">
+                <dt>Family</dt>
+                <dd>{{m.family}} ({{m.confidence}} confidence)</dd>
+                <dt ng-repeat-start="e in m.endpoints track by $index">{{e.role}}</dt>
+                <dd ng-repeat-end>{{(e.url || e.host) | fang}}</dd>
+                <dt ng-repeat-start="(k, v) in m.settings">{{k}}</dt>
+                <dd ng-repeat-end>{{v}}</dd>
+            </dl>
+        </div>
+    </div>
+
+    <div class="panel panel-info" ng-if="content.static_findings.length">
+        <div class="panel-heading">Static findings</div>
+        <div class="panel-body">
+            <table class="table table-hover">
+                <tr><th>Finding</th><th>Severity</th><th>File</th><th>Detail</th></tr>
+                <tr ng-repeat="f in content.static_findings track by $index">
+                    <td>{{f.kind}}</td>
+                    <td>{{f.severity}}</td>
+                    <td>{{f.file}}</td>
+                    <td style="word-break: break-word;">{{f.detail}}<div ng-if="f.target"><code>{{f.target | fang}}</code></div></td>
+                </tr>
+            </table>
+        </div>
+    </div>
+
+    <div class="panel panel-info" ng-if="content.decoded_payloads.length">
+        <div class="panel-heading">Decoded payloads</div>
+        <div class="panel-body">
+            <table class="table table-hover">
+                <tr><th>Payload</th><th>Type</th><th>Size</th><th>SHA-256</th></tr>
+                <tr ng-repeat="p in content.decoded_payloads track by $index">
+                    <td>{{p.kind}}</td>
+                    <td>{{p.language || p.file_type || '-'}}</td>
+                    <td>{{p.size}}</td>
+                    <td style="word-break: break-all;">{{p.sha256}}</td>
+                </tr>
+            </table>
+        </div>
+    </div>
+
+    <div class="panel panel-info" ng-if="content.inner_files.length">
+        <div class="panel-heading">Files found inside</div>
+        <div class="panel-body">
+            <table class="table table-hover">
+                <tr><th>Name</th><th>Format</th><th>Verdict</th></tr>
+                <tr ng-repeat="i in content.inner_files track by $index">
+                    <td>{{i.name}}</td>
+                    <td>{{i.format}}</td>
+                    <td>{{i.verdict}}</td>
+                </tr>
+            </table>
+        </div>
+    </div>
+
+    <div class="panel panel-info" ng-if="content.indicators.length">
+        <div class="panel-heading">Indicators ({{content.indicators.length}})</div>
+        <div class="panel-body">
+            <table class="table table-hover">
+                <tr ng-repeat="i in content.indicators | limitTo: 200 track by $index">
+                    <td>{{i.type}}</td>
+                    <td style="word-break: break-all;">{{i.value | fang}}</td>
+                </tr>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- General error -->
+<div class="panel panel-danger" ng-if="!success">
+    <div class="panel-heading">
+        <strong>{{(artifact.data || artifact.attachment.name) | fang}}</strong>
+    </div>
+    <div class="panel-body">
+        <dl class="dl-horizontal" ng-if="content.errorMessage">
+            <dt><i class="fa fa-warning"></i> MaldocTrace:</dt>
+            <dd class="wrap">{{content.errorMessage}}</dd>
+        </dl>
+    </div>
+</div>
