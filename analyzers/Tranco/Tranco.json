@@ -1,0 +1,54 @@
+{
+  "name": "Tranco",
+  "version": "1.0",
+  "author": "Fabien Bloume, StrangeBee",
+  "url": "https://github.com/TheHive-Project/Cortex-Analyzers",
+  "license": "AGPL-V3",
+  "description": "Get the popularity rank of a domain in the Tranco top 1 million list.",
+  "dataTypeList": [
+    "domain",
+    "fqdn"
+  ],
+  "baseConfig": "Tranco",
+  "command": "Tranco/tranco.py",
+  "config": {
+    "auto_extract": false
+  },
+  "configurationItems": [
+    {
+      "name": "rank_bands",
+      "description": "Show the rank as a band in the tag (top 1k, top 10k, top 100k, top 1M) instead of the exact rank.",
+      "type": "boolean",
+      "multi": false,
+      "required": false,
+      "defaultValue": true
+    },
+    {
+      "name": "rank_history",
+      "description": "Also fetch the domain's daily ranks over the last weeks. This sends the domain to tranco-list.eu; skipped for TLP:RED observables.",
+      "type": "boolean",
+      "multi": false,
+      "required": false,
+      "defaultValue": false
+    },
+    {
+      "name": "cache_ttl_hours",
+      "description": "Hours to reuse the downloaded list. Only applies when the analyzer runs as a local process, not as a Docker image.",
+      "type": "number",
+      "multi": false,
+      "required": false,
+      "defaultValue": 24
+    },
+    {
+      "name": "cache_dir",
+      "description": "Directory for the downloaded list (about 25 MB). Only applies when the analyzer runs as a local process.",
+      "type": "string",
+      "multi": false,
+      "required": false
+    }
+  ],
+  "registration_required": false,
+  "subscription_required": false,
+  "free_subscription": true,
+  "service_homepage": "https://tranco-list.eu/"
+}
