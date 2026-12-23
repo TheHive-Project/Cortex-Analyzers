@@ -1,0 +1,111 @@
+<div class="panel" ng-if="success"
+  ng-class="{'malicious': 'panel-danger', 'suspicious': 'panel-warning', 'known_service': 'panel-success'}[content.verdict] || 'panel-info'">
+  <div class="panel-heading">
+    whatoblock IP Intelligence: <strong>{{content.ip}}</strong>
+    <a ng-if="content.evidence_url" ng-href="{{content.evidence_url}}" target="_blank" rel="noopener noreferrer">
+      evidence <i class="fa fa-external-link"></i>
+    </a>
+  </div>
+  <div class="panel-body">
+    <dl class="dl-horizontal">
+      <dt>Verdict</dt>
+      <dd>
+        <span class="label"
+          ng-class="{'malicious': 'label-danger', 'suspicious': 'label-warning', 'known_service': 'label-success'}[content.verdict] || 'label-info'">{{content.verdict}}</span>
+      </dd>
+      <dt ng-if="content.verdict == 'malicious' || content.verdict == 'suspicious'">Score</dt>
+      <dd ng-if="content.verdict == 'malicious' || content.verdict == 'suspicious'">{{content.score}} <span class="text-muted">(ranks addresses within one verdict)</span></dd>
+      <dt>Reasons</dt>
+      <dd>{{content.reasons.join(', ') || '-'}}</dd>
+      <dt ng-if="content.earlier_reasons.length">Earlier reasons</dt>
+      <dd ng-if="content.earlier_reasons.length">{{content.earlier_reasons.join(', ')}}</dd>
+      <dt>Valid until</dt>
+      <dd>
+        {{content.valid_until || '-'}}
+        <span class="text-muted" ng-if="content.valid_until">(the verdict holds until this time, when it has passed run the analyzer again)</span>
+      </dd>
+      <dt>First and last seen</dt>
+      <dd>{{content.first_seen || '-'}} to {{content.last_seen || '-'}}</dd>
+      <dt>Window</dt>
+      <dd>{{content.window.hours}} hours, {{content.window.from}} to {{content.window.to}}</dd>
+      <dt>Network</dt>
+      <dd>
+        <span ng-if="content.asn">AS{{content.asn.number}} {{content.asn.name}}</span>
+        <span ng-if="content.country">({{content.country}})</span>
+        <span ng-if="content.usage">{{content.usage.type}}</span>
+        <span ng-if="!content.asn && !content.country">-</span>
+      </dd>
+      <dt ng-if="content.hostname">Hostname</dt>
+      <dd ng-if="content.hostname">{{content.hostname}}</dd>
+      <dt ng-if="content.known_bots.length">Known bots</dt>
+      <dd ng-if="content.known_bots.length"><span ng-repeat="b in content.known_bots">{{b.name}} ({{b.kind}}){{$last ? '' : ', '}}</span></dd>
+      <dt ng-if="content.known_networks.length">Known networks</dt>
+      <dd ng-if="content.known_networks.length"><span ng-repeat="n in content.known_networks">{{n.label || n.provider}} ({{n.kind}}){{$last ? '' : ', '}}</span></dd>
+      <dt ng-if="content.vpn">VPN</dt>
+      <dd ng-if="content.vpn">{{content.vpn.provider}}</dd>
+      <dt ng-if="content.shared_exit">Shared exit</dt>
+      <dd ng-if="content.shared_exit">yes, many people may share this address</dd>
+    </dl>
+
+    <div ng-if="content.c2">
+      <h4>Botnet C2 links</h4>
+      <dl class="dl-horizontal">
+        <dt>Role</dt>
+        <dd>{{content.c2.role}}</dd>
+        <dt ng-if="content.c2.downloads_from.length">Downloaded from</dt>
+        <dd ng-if="content.c2.downloads_from.length">{{content.c2.downloads_from.join(', ')}}</dd>
+        <dt>Botnets</dt>
+        <dd>{{content.c2.botnet_ids_total}}</dd>
+      </dl>
+      <table class="table table-condensed" ng-if="content.c2.samples.length">
+        <thead><tr><th>SHA256</th><th>C2</th><th>Events</th><th>Last seen</th></tr></thead>
+        <tbody>
+          <tr ng-repeat="s in content.c2.samples">
+            <td class="wrap">{{s.sha256}}</td><td>{{s.c2_ip || '-'}}</td><td>{{s.events}}</td><td>{{s.last_seen}}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div ng-if="content.tags.length">
+      <h4>Behaviour</h4>
+      <table class="table table-condensed">
+        <thead><tr><th>Tag</th><th>Intent</th><th>Category</th><th>Events</th><th>Last seen</th></tr></thead>
+        <tbody>
+          <tr ng-repeat="t in content.tags">
+            <td>{{t.name}}</td><td>{{t.intent}}</td><td>{{t.category}}</td><td>{{t.events}}</td><td>{{t.last_seen}}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div ng-if="content.cves.length">
+      <h4>CVE tags</h4>
+      <table class="table table-condensed">
+        <thead><tr><th>CVE</th><th>Transport</th><th>Events</th><th>Last seen</th></tr></thead>
+        <tbody>
+          <tr ng-repeat="c in content.cves">
+            <td>{{c.id}}</td><td>{{c.transport}}</td><td>{{c.events}}</td><td>{{c.last_seen}}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div ng-if="content.ports.length">
+      <h4>Ports</h4>
+      <p><span ng-repeat="p in content.ports | limitTo:20">{{p.port}}/{{p.transport}} ({{p.events}}){{$last ? '' : ', '}}</span></p>
+    </div>
+  </div>
+</div>
+
+<div class="panel panel-danger" ng-if="!success">
+  <div class="panel-heading">
+    whatoblock IP Intelligence: <strong>{{artifact.data | fang}}</strong>
+  </div>
+  <div class="panel-body">
+    <dl class="dl-horizontal" ng-if="content.errorMessage">
+      <dt><i class="fa fa-warning"></i> Not checked</dt>
+      <dd class="wrap">{{content.errorMessage}}</dd>
+    </dl>
+  </div>
+</div>
