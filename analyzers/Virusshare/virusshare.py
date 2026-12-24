@@ -46,6 +46,7 @@ class VirusshareAnalyzer(Analyzer):
             if len(searchhash) != 32:
                 self.report({'isonvs': 'unknown',
                              'hash': searchhash})
+                return
         elif self.data_type == 'file':
             filepath = self.get_param('file')
             hasher = hashlib.md5()
@@ -69,6 +70,7 @@ class VirusshareAnalyzer(Analyzer):
                     if searchhash.lower() in line:
                         self.report({'isonvs': True,
                                      'md5': searchhash})
+                        return
         self.report({'isonvs': False,
                      'md5': searchhash})
 
