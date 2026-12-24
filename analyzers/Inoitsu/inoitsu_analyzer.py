@@ -9,7 +9,7 @@ class InoitsuAnalyzer(Analyzer):
 		Analyzer.__init__(self)
 
 	def verify_email_format(self, email):
-		email_regex = '^(?i)[a-z0-9]+[\._]?[a-z0-9]+[@]\w+[.]\w{2,3}$'
+		email_regex = r'^[\w.+-]+@[\w-]+(\.[\w-]+)+$'
 		if(re.search(email_regex,email)):
 			return True
 		else:
@@ -20,30 +20,28 @@ class InoitsuAnalyzer(Analyzer):
 		cleantext = re.sub(regex, '', html)
 		return cleantext
 
+	def get_field(self, html, label):
+		# <b>label:&nbsp;</b>value&nbsp;
+		field = re.search('<b>' + label + ':(?:&nbsp;| )*</b>(?:&nbsp;)?(.*?)&nbsp;', html, re.DOTALL)
+		return self.remove_html_tags(field.group(1)).strip() if field else ''
+
 	def inoitsu_check(self,email):
 		url ="https://www.hotsheet.com/inoitsu/"
 		data = {'act' : email, 'accounthide' : 'test', 'submit' : 'Submit'}
 		r = requests.post(url, data=data, timeout=10)
 		response = r.text
 		if 'BREACH DETECTED!' in response:
-			cleantext = self.remove_html_tags(response)
-			text = cleantext.replace('&nbsp;','')
-			Breached_data_finder = re.search('Breached Personal Data(.*)Critical Identity Alerts', text)
-			Breached_data = Breached_data_finder.group(1)[1:]
-			Critical_data_finder = re.search('Critical Identity Alerts(.*)Total Breaches', text)
-			Critical_data = Critical_data_finder.group(1)[1:]
-			Total_breaches_finder = re.search('Total Breaches(.*)Most Recent Breach', text)
-			Total_breaches = Total_breaches_finder.group(1)[1:]
-			Most_recent_breach_finder = re.search('Most Recent Breach(.*)Relative Exposure Rating', text)
-			Most_recent_breach = Most_recent_breach_finder.group(1)[2:]
-			Exposure_rating_finder = re.search('Relative Exposure Rating(.*)breach data from', text)
-			Exposure_rating = Exposure_rating_finder.group(1)[2:]
-			result = dict(Email = email, Leaked = True, Breached_data = Breached_data, Critical_data = Critical_data,
-			Total_breaches = int(Total_breaches), Most_recent_breach = Most_recent_breach,
-			Exposure_rating = Exposure_rating)
+			result = dict(Email = email, Leaked = True,
+			Breached_data = self.get_field(response, 'Summary of Breached Data Found'),
+			Critical_data = self.get_field(response, 'Identity Alerts'),
+			Total_breaches = int(self.get_field(response, 'Total Breaches')),
+			Most_recent_breach = self.get_field(response, 'Most Recent Breach'),
+			Exposure_rating = self.get_field(response, 'Relative Exposure Rating'))
 			return result
-		else:
+		elif 'No Breaches Found!' in response:
 			return dict(Email = email, Leaked = False)
+		else:
+			self.error('Unexpected answer from Inoitsu.')
 
 	def summary(self, raw):
 		taxonomies = []
