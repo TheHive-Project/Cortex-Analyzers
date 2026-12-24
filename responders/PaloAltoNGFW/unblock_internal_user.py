@@ -26,16 +26,11 @@ class Unblock_user(Responder):
             alertId = self.get_param('data.id')
             response = self.api.get_alert(alertId)
             user=None
-            user_list_alert=[]
-            for i in list(response.json().get("artifacts")):
-                if 'username' in str(i):
-                    ioc = i.get("data")
-                    for i in ioc:
-                        if i == "[" or i == "]":
-                            continue
-                        else:
-                            user_list_alert.append(i)
-                    user="".join(user_list_alert)
+            for i in response.json().get("artifacts"):
+                if i.get('dataType') == 'username':
+                    user = i.get('data').replace('[', '').replace(']', '')
+            if user is None:
+                self.error('No username observable in this alert')
         if self.instance_type == 'case':
             import requests
             case_id = self.get_param('data._id')

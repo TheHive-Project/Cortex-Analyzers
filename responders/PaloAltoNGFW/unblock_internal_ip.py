@@ -26,16 +26,11 @@ class Unblock_ip(Responder):
             alertId = self.get_param('data.id')
             response = self.api.get_alert(alertId)
             ioc=None
-            ioc_clear=[]
-            for i in list(response.json().get("artifacts")):
-                if 'ip' in str(i):
-                    ioc = i.get("data")
-                    for i in ioc:
-                        if i == "[" or i == "]":
-                            continue
-                        else:
-                            ioc_clear.append(i)
-                    ioc="".join(ioc_clear)
+            for i in response.json().get("artifacts"):
+                if i.get('dataType') == 'ip':
+                    ioc = i.get('data').replace('[', '').replace(']', '')
+            if ioc is None:
+                self.error('No ip observable in this alert')
         if self.instance_type == 'case':
             import requests
             case_id = self.get_param('data._id')
