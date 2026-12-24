@@ -171,6 +171,7 @@ class EmlParserAnalyzer(Analyzer):
                 filepath = os.path.join(
                     self.job_directory,
                     "output",
+                    h.get("hash") or "",
                     _attachment_output_name(h.get("filename", ""), h.get("hash")),
                 )
                 file_key = ("file", filepath)
@@ -347,10 +348,11 @@ def parseEml(filepath, job_directory, wkhtmltoimage, sanitized_rendering):
         for a in decoded_email.get("attachment"):
             a["mime"] = magic.from_buffer(binascii.a2b_base64(a.get("raw")))
             if isinstance(a.get("raw"), bytes):
-                filename = _attachment_output_name(
-                    a.get("filename", ""), (a.get("hash") or {}).get("sha256")
-                )
-                out_dir = os.path.join(job_directory, "output")
+                sha256 = (a.get("hash") or {}).get("sha256") or ""
+                filename = _attachment_output_name(a.get("filename", ""), sha256)
+                # One folder per content: attachments of a message can share a name
+                out_dir = os.path.join(job_directory, "output", sha256)
+                os.makedirs(out_dir, exist_ok=True)
                 filepath = os.path.join(out_dir, filename)
                 if not os.path.realpath(filepath).startswith(
                     os.path.realpath(out_dir) + os.sep
@@ -360,13 +362,14 @@ def parseEml(filepath, job_directory, wkhtmltoimage, sanitized_rendering):
                     f.write(base64.b64decode(a["raw"]))
                 a["raw"] = a.get("raw").decode("ascii")
             result["attachments"].append(a)
+            content_type = (a.get("content_header") or {}).get("content-type") or [""]
             iocs["hash"].append(
                 {
                     "hash": a.get("hash").get("sha256"),
                     "filename": a.get("filename"),
                     "tag": [
                         "content-type:{}".format(
-                            a.get("content_header").get("content-type")[0].split(";")[0]
+                            content_type[0].split(";")[0].strip() or "none"
                         )
                     ],
                 }
