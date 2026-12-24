@@ -35,6 +35,8 @@ MAX_EMBEDDED_DEPTH = 5
 MAX_TEXT_LENGTH = 300000
 MAX_URLS = 2000
 MAX_ATTACHMENTS = 500
+# Types of the pictures a mail program displays in the body (MS-OXCMAIL 2.2.3.4.1.4.1)
+INLINE_TYPES = ('image/jpeg', 'image/jpg', 'image/pjpeg', 'image/gif', 'image/bmp', 'image/png', 'image/x-png')
 
 
 class Attachment:
@@ -46,6 +48,7 @@ class Attachment:
             path = [path]
         self.path = path
         self.parent = parent
+        self.msg = msg
 
         # Get long filename
         self.longFilename = msg._getStringStream(path + ['__substg1.0_3707'])
@@ -124,6 +127,17 @@ class Attachment:
         return mime
 
     @property
+    def inline(self):
+        # A content id alone is not enough: Gmail sets one on every attachment, and Outlook
+        # keeps it. The HTML body of the message holding the picture has to use it.
+        contentId = self._clean(self.contentId)
+        if contentId is None or (self.mime or '').lower() not in INLINE_TYPES:
+            return False
+        if mimetypes.guess_type(self.filename)[0] not in (None,) + INLINE_TYPES:
+            return False
+        return self.msg.displays(self.path[:-1], contentId)
+
+    @property
     def sha256(self):
         if not self.data:
             return None
@@ -135,7 +149,7 @@ class Attachment:
                 "extension": self._clean(self.extension) or os.path.splitext(self.filename)[1] or None,
                 "size": len(self.data) if self.data is not None else None,
                 "sha256": self.sha256,
-                "inline": self._clean(self.contentId) is not None,
+                "inline": self.inline,
                 "contentId": self._clean(self.contentId),
                 "type": self.type,
                 "subject": self._clean(self.innerSubject),
@@ -375,6 +389,7 @@ class Message(OleFile.OleFileIO):
 
     def __init__(self, filename):
         OleFile.OleFileIO.__init__(self, filename)
+        self._lowerHtml = {}
 
     def _getStream(self, filename):
         if self.exists(filename):
@@ -533,26 +548,37 @@ class Message(OleFile.OleFileIO):
     def body(self):
         return self._getStringStream('__substg1.0_1000')
 
-    @property
-    def htmlBody(self):
-        try:
-            return self._htmlBody
-        except AttributeError:
-            pass
+    def _htmlOf(self, prefix):
+        # HTML body of the message, or of the attached message stored under prefix
+        path = '/'.join(prefix + ['__substg1.0_'])
         # PR_HTML is usually stored as binary, sometimes as a string
-        raw = self._getStream('__substg1.0_10130102')
+        raw = self._getStream(path + '10130102')
         if raw is not None:
             try:
                 html = raw.decode('utf-8')
             except UnicodeDecodeError:
                 html = raw.decode('cp1252', 'replace')
         else:
-            html = self._getStringStream('__substg1.0_1013')
+            html = self._getStringStream(path + '1013')
         if not html:
             # Outlook often keeps the HTML only inside the compressed RTF body
-            html = deencapsulateHtml(decompressRtf(self._getStream('__substg1.0_10090102')))
-        self._htmlBody = html or None
-        return self._htmlBody
+            html = deencapsulateHtml(decompressRtf(self._getStream(path + '10090102')))
+        return html or None
+
+    @property
+    def htmlBody(self):
+        try:
+            return self._htmlBody
+        except AttributeError:
+            self._htmlBody = self._htmlOf([])
+            return self._htmlBody
+
+    def displays(self, prefix, contentId):
+        # Whether the HTML body of that message uses the content id: <img>, background, VML...
+        key = '/'.join(prefix)
+        if key not in self._lowerHtml:
+            self._lowerHtml[key] = ((self._htmlOf(prefix) if prefix else self.htmlBody) or '').lower()
+        return 'cid:' + contentId.strip('<>').lower() in self._lowerHtml[key]
 
     @property
     def rtfBody(self):

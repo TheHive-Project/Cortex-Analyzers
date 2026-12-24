@@ -97,7 +97,7 @@ class MsgParserAnalyzer(Analyzer):
             for index, attachment in enumerate(self.message.attachments):
                 if not attachment.data or attachment.sha256 in seen:
                     continue
-                if attachment._clean(attachment.contentId) is not None:
+                if attachment.inline:
                     # Images displayed in the body: offered on request only, never imported
                     # automatically (logos and signature pictures are rarely worth an observable)
                     if not self.extract_inline_images or inline >= MAX_INLINE_IMAGE_OBSERVABLES:
