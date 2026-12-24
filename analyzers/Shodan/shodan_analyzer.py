@@ -83,7 +83,7 @@ class ShodanAnalyzer(Analyzer):
             nb_domains = 0
             for k in raw['records'].keys():
                 nb_domains += len(raw['records'][k])
-            value = "{}".format(len(nb_domains))
+            value = "{}".format(nb_domains)
             taxonomies.append(self.build_taxonomy(level, namespace, 'Reverse DNS resolutions', value))
         elif self.service == 'search':
             value = "{}".format(raw['records']['total'])
