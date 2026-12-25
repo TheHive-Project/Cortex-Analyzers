@@ -153,7 +153,7 @@ class QrDecode(Analyzer):
 		# Data Type
 		data_types = ("URL", "WIFI_Credentials", "FTP_server", "SFTP_server", "Emailing",
 		"SMS", "EPC", "Bitcoin", "Bitcoin_Cash", "Ethereum","Litecoin", "Dash",
-		"Phone_Number", "vCard", "MeCard", "Geo_Location", "Calendar_Event", "FQDN", "IP_Address", "Domain")
+		"Phone_Number", "vCard", "MeCard", "Geo_Location", "Calendar_Event", "FQDN", "IP_Address", "Domain", "Nano")
 
 		data_categories = ("Web_and_Network_Data", "Communication_Data", "Financial_and_Transactional_Data")
 
@@ -228,6 +228,10 @@ class QrDecode(Analyzer):
 				data_category = data_categories[2]
 				data_type = data_type_list[5]
 				self.message = data_types[11]
+			elif string.startswith(("nano:", "xrb:")):
+				data_category = data_categories[2]
+				data_type = data_type_list[5]
+				self.message = data_types[20]
 			elif "tel:" in string:
 				data_category = data_categories[1]
 				data_type = data_type_list[5]
