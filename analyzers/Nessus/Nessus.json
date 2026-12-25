@@ -45,6 +45,14 @@
       "required": false
     },
     {
+      "name": "verify_ssl",
+      "description": "Verify the TLS certificate of the Nessus server. For a server with a self-signed or private certificate, give its CA in ca_bundle instead of turning this off: false disables the check.",
+      "type": "boolean",
+      "multi": false,
+      "required": false,
+      "defaultValue": true
+    },
+    {
       "name": "allowed_network",
       "description": "Define networks allowed to be scanned",
       "type": "string",
