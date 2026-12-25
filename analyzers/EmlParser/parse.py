@@ -278,6 +278,9 @@ def parseEml(filepath, job_directory, wkhtmltoimage, sanitized_rendering):
         body["text_plain"] = list()
         body["text_html"] = list()
         for b in decoded_email.get("body"):
+            # a part without a Content-Type header is text/plain (RFC 2045, section 5.2)
+            if not b.get("content_type"):
+                b["content_type"] = "text/plain"
             ## text/plain
             if b.get("content_type") == "text/plain":
                 body["text_plain"].append(b)

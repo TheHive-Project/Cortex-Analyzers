@@ -1,0 +1,87 @@
+<div class="panel panel-info" ng-if="success">
+    <div class="panel-heading">
+        <strong>Tranco popularity rank</strong>: <b>{{content.domain}}</b>
+        <span class="pull-right">
+            <span class="label" ng-class="content.found ? 'label-info' : 'label-default'">{{content.band || (content.found ? 'ranked' : 'not in top 1M')}}</span>
+        </span>
+    </div>
+    <div class="panel-body">
+        <p ng-if="content.found" style="font-size: 16px; margin-bottom: 4px;">
+            Ranked <b>{{content.rank | number}}</b> of {{content.list_size | number}} domains.
+        </p>
+        <p ng-if="!content.found" style="font-size: 16px; margin-bottom: 4px;">
+            Not in the top {{content.list_size | number}} domains.
+            <span ng-if="content.full_list_rank">Ranked <b>{{content.full_list_rank | number}}</b> in Tranco's full list on {{content.full_list_rank_date}}.</span>
+        </p>
+        <p class="text-muted">
+            <span ng-if="content.found">A rank shows how popular a domain is, not whether it is safe: shared platforms, URL shorteners and hosting services rank near the top.</span>
+            <span ng-if="!content.found">This says nothing either way: most legitimate domains (internal, regional, low traffic) are outside the top 1M.</span>
+        </p>
+
+        <div class="alert alert-warning" ng-if="content.parent_lookup" style="padding: 8px 12px;">
+            <i class="fa fa-exclamation-triangle"></i>
+            <b>{{content.domain}}</b> itself is not in the list. This is the rank of its registered domain, <b>{{content.checked_domain}}</b>, which says nothing about who controls this host.
+        </div>
+
+        <dl class="dl-horizontal">
+            <dt>Looked up as</dt>
+            <dd>{{content.checked_domain}}</dd>
+            <dt>Rank</dt>
+            <dd>
+                <span ng-if="content.found">{{content.rank | number}}<span class="text-muted" ng-if="content.band"> ({{content.band}})</span></span>
+                <span ng-if="!content.found">Not in the top 1M<span class="text-muted" ng-if="content.full_list_rank"> (full list: {{content.full_list_rank | number}})</span></span>
+            </dd>
+            <dt>List</dt>
+            <dd>
+                <a ng-if="content.list_url" href="{{content.list_url}}" target="_blank" rel="noopener noreferrer">Tranco list {{content.list_id}} <i class="fa fa-external-link"></i></a>
+                <span ng-if="!content.list_url">Tranco daily list</span>
+                <span class="text-muted" ng-if="content.list_date">, generated {{content.list_date | date:'yyyy-MM-dd HH:mm':'UTC'}} UTC</span>
+                <span class="text-muted" ng-if="!content.list_date">, date not recorded</span>
+            </dd>
+        </dl>
+
+        <div ng-if="content.history">
+            <h4>Recent daily ranks<span ng-if="content.history.days"> ({{content.history.days}} days)</span></h4>
+            <p class="text-muted" ng-if="!content.history.available">
+                <i class="fa fa-info-circle"></i> Not available. {{content.history.note}}
+            </p>
+            <div ng-if="content.history.available">
+                <p ng-if="content.history.days_ranked == 0">Not ranked on any of the days Tranco reports.</p>
+                <dl class="dl-horizontal" ng-if="content.history.days_ranked > 0">
+                    <dt>Days ranked</dt>
+                    <dd>
+                        {{content.history.days_ranked}} of {{content.history.days}}
+                        <span class="label label-warning" ng-if="content.history.days_ranked < content.history.days" style="margin-left: 4px;">not ranked every day</span>
+                    </dd>
+                    <dt>First seen</dt>
+                    <dd>{{content.history.first_date}} <span class="text-muted">(rank {{content.history.oldest_rank | number}}, within the days reported)</span></dd>
+                    <dt>Last seen</dt>
+                    <dd>{{content.history.last_date}} <span class="text-muted">(rank {{content.history.latest_rank | number}})</span></dd>
+                    <dt>Best / worst</dt>
+                    <dd>{{content.history.best_rank | number}} / {{content.history.worst_rank | number}}</dd>
+                </dl>
+                <div ng-if="content.history.ranks.length">
+                    <a href ng-click="content._showDays = !content._showDays"><i class="fa" ng-class="content._showDays ? 'fa-chevron-down' : 'fa-chevron-right'"></i> Daily ranks ({{content.history.ranks.length}})</a>
+                    <table class="table table-condensed" ng-if="content._showDays" style="width: auto; margin-top: 6px;">
+                        <thead><tr><th>Date (UTC)</th><th style="text-align: right;">Rank</th></tr></thead>
+                        <tbody>
+                            <tr ng-repeat="d in content.history.ranks">
+                                <td>{{d.date}}</td>
+                                <td style="text-align: right;"><span ng-if="d.rank > 0">{{d.rank | number}}</span><span class="text-muted" ng-if="!(d.rank > 0)">not ranked</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="panel panel-danger" ng-if="!success">
+    <div class="panel-heading">
+        <strong>Tranco popularity rank</strong>: the analyzer failed<span ng-if="artifact.data"> for <b>{{artifact.data}}</b></span>
+    </div>
+    <div class="panel-body" style="word-wrap: break-word; overflow-wrap: anywhere;">
+        {{content.errorMessage || "No error message was returned. See the job log in Cortex."}}
+    </div>
+</div>
