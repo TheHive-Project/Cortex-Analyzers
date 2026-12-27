@@ -8,7 +8,7 @@ Look up an IP address, a domain or an autonomous system with [InternetData](http
 
 It works without an API key. An API key goes in `key`: a free one answers the same basics on its organization's quota, and a [paid plan](https://internetdata.io/pricing?utm_source=github&utm_medium=referral&utm_campaign=integration-cortex-analyzers), at the volume you need, answers the rest. It is sent in the `X-Api-Key` header, never in the URL. Private and reserved addresses are not looked up.
 
-The short report shows the address's `Country` and `ASN` and one taxonomy per detection, `suspicious` for a VPN, relay, Tor node or proxy and `info` for hosting, CDN and bots, each valued with its provider, or `InternetData:Detection="None"` when nothing is detected. When the answer leaves a flag out, as it does without a paid key, that reads `None (partial)`, since that flag was not checked, and the raw report's `partial` is `true`. A domain shows `Registered`, and an AS its name and `Country`. A key past its organization's quota is refused, so the job fails.
+The short report shows the address's `Country` and `ASN` and one taxonomy per detection, `suspicious` for a VPN, Tor node or proxy and `info` for a relay, hosting, CDN and bots, each valued with its provider, or `InternetData:Detection="None"` when nothing is detected. When the answer leaves a flag out, as it does without a paid key, that reads `None (partial)`, or `Partial` beside what was detected, since that flag was not checked, and the raw report's `partial` is `true`. A domain shows `Registered`, and an AS its name and `Country`. A key past its organization's quota is refused, so the job fails.
 
 The raw report is the API's JSON answer, plus `partial` for an address, e.g. for a Tor node without a key:
 

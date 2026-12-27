@@ -12,7 +12,7 @@ USER_AGENT = "internetdata-cortex/1.0"
 # Detections in the order the report shows them. A free key answers relay and Tor; the rest need a paid key.
 DETECTIONS = (
     ("vpn", "VPN", "suspicious"),
-    ("relay", "Relay", "suspicious"),
+    ("relay", "Relay", "info"),
     ("tor", "Tor", "suspicious"),
     ("resproxy", "ResidentialProxy", "suspicious"),
     ("dcproxy", "DatacenterProxy", "suspicious"),
@@ -78,6 +78,8 @@ class InternetDataAnalyzer(Analyzer):
         if not detected:
             value = "None (partial)" if raw.get("partial") else "None"
             taxonomies.append(self.build_taxonomy("info", "InternetData", "Detection", value))
+        elif raw.get("partial"):
+            taxonomies.append(self.build_taxonomy("info", "InternetData", "Detection", "Partial"))
         return {"taxonomies": taxonomies}
 
     def run(self):
