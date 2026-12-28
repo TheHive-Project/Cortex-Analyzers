@@ -1,0 +1,39 @@
+{
+  "name": "HudsonRockCavalier",
+  "version": "1.0",
+  "author": "Fabien Bloume, StrangeBee",
+  "url": "https://github.com/TheHive-Project/Cortex-Analyzers",
+  "license": "AGPL-V3",
+  "description": "Check whether an email, username, IP address or domain appears in infostealer logs, using Hudson Rock Cavalier.",
+  "dataTypeList": [
+    "mail",
+    "domain",
+    "fqdn",
+    "ip",
+    "other"
+  ],
+  "baseConfig": "HudsonRockCavalier",
+  "command": "HudsonRockCavalier/hudson_rock_cavalier.py",
+  "config": {
+    "auto_extract": false,
+    "check_tlp": true,
+    "max_tlp": 2,
+    "check_pap": true,
+    "max_pap": 2
+  },
+  "configurationItems": [],
+  "registration_required": false,
+  "subscription_required": false,
+  "free_subscription": true,
+  "service_homepage": "https://www.hudsonrock.com/free-tools",
+  "screenshots": [
+    {
+      "path": "assets/HudsonRockCavalier_email_template_preview.png",
+      "caption": "Hudson Rock Cavalier: email found on infected machines"
+    },
+    {
+      "path": "assets/HudsonRockCavalier_template_preview.png",
+      "caption": "Hudson Rock Cavalier: domain summary"
+    }
+  ]
+}
