@@ -78,7 +78,7 @@ class FireholBlocklistsAnalyzer(Analyzer):
                         description[ipsetname] += re.sub(r'^\[.*\] \(.*\) [a-zA-Z0-9.\- ]*$', '', l.lstrip('# '))\
                             .replace('\n\n', '\n')
                     else:
-                        if ip in l:
+                        if ip == l.strip():
                             # On match append to hits and break; next file!
                             hits.append({'list': ipsetname, 'description': description.get(ipsetname),
                                          'file_date': file_date.get(ipsetname)})
