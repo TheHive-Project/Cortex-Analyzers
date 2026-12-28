@@ -1,0 +1,33 @@
+{
+  "name": "NetBox_IPLookup",
+  "version": "1.0",
+  "author": "Konstantin Khlopkov",
+  "url": "https://github.com/TheHive-Project/Cortex-Analyzers",
+  "license": "AGPL-V3",
+  "description": "Look up an IP address in a NetBox instance: the address record (DNS name, status, tenant, the interface it is assigned to) and the prefixes that contain it (site, VLAN, role).",
+  "dataTypeList": [
+    "ip"
+  ],
+  "baseConfig": "NetBox_IPLookup",
+  "command": "NetBox_IPLookup/netbox_iplookup.py",
+  "configurationItems": [
+    {
+      "name": "url",
+      "description": "Base URL of the NetBox instance, for example https://netbox.example.com",
+      "type": "string",
+      "multi": false,
+      "required": true
+    },
+    {
+      "parent": "url",
+      "name": "token",
+      "description": "API token of a read-only NetBox account",
+      "type": "string",
+      "multi": false,
+      "required": true
+    }
+  ],
+  "registration_required": false,
+  "subscription_required": false,
+  "service_homepage": "https://netbox.readthedocs.io/"
+}
