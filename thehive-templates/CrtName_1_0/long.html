@@ -1,0 +1,112 @@
+<style>
+    .cn-report .cn-facts { display: flex; flex-wrap: wrap; margin: 0 -5px 6px; }
+    .cn-report .cn-fact { flex: 1 1 140px; min-width: 0; margin: 0 5px 10px; padding: 8px 12px; border: 1px solid #e3e6ea; border-radius: 6px; background: #fafbfc; }
+    .cn-report .cn-fact-label { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: #777; }
+    .cn-report .cn-fact-value { font-size: 18px; font-weight: 600; word-break: break-word; }
+    .cn-report .cn-fact-sub { font-size: 12px; color: #777; word-break: break-word; }
+    .cn-report .cn-section { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #555; margin: 16px 0 6px; }
+    .cn-report .cn-section a { color: inherit; text-decoration: none; cursor: pointer; display: block; }
+    .cn-report .cn-none { color: #aaa; }
+    .cn-report table.cn-table { width: 100%; table-layout: fixed; margin: 0; border-collapse: separate; border-spacing: 0; border: 1px solid #e3e6ea; border-radius: 6px; background: #fff; }
+    .cn-report table.cn-table > thead > tr > th { padding: 8px 12px; background: #f4f6f8; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: #5f6b7a; text-align: left; border-bottom: 1px solid #e3e6ea; }
+    .cn-report table.cn-table > thead > tr > th:first-child { border-top-left-radius: 5px; }
+    .cn-report table.cn-table > thead > tr > th:last-child { border-top-right-radius: 5px; }
+    .cn-report table.cn-table > tbody > tr > td { padding: 7px 12px; vertical-align: top; word-break: break-all; border-top: 1px solid #eef0f3; }
+    .cn-report table.cn-table > tbody > tr:first-child > td { border-top: 0; }
+    .cn-report table.cn-table > tbody > tr:nth-child(even) > td { background: #fafbfc; }
+    .cn-report table.cn-table > tbody > tr.cn-self > td { background: #fff8e1; font-weight: 600; }
+    .cn-report table.cn-table > tbody > tr.cn-recent > td:first-child { border-left: 4px solid #f0ad4e; }
+    .cn-report .cn-more { margin: 8px 0 0; }
+</style>
+
+<div class="cn-report" ng-if="success">
+    <div class="panel" ng-class="content.recent_count > 0 ? 'panel-warning' : 'panel-info'">
+        <div class="panel-heading">
+            <strong><i class="fa fa-sitemap"></i> crt.name subdomains</strong>: <b>{{ content.apex }}</b>
+            <span class="pull-right">
+                <span class="label label-warning" ng-if="content.recent_count > 0">{{ content.recent_count }} new in {{ content.recent_days }} days</span>
+                <span class="label label-default">{{ content.count | number }} on file</span>
+            </span>
+        </div>
+        <div class="panel-body">
+
+            <div class="alert alert-info" ng-if="content.parent_lookup" style="margin-bottom: 10px; padding: 8px 12px;">
+                <i class="fa fa-info-circle"></i>
+                Searched as <b>{{ content.apex }}</b>, the registered domain of <b>{{ content.observable }}</b>. The list below covers the whole domain.
+            </div>
+
+            <!-- 1. The answer in numbers -->
+            <div class="cn-facts">
+                <div class="cn-fact" style="flex: 2 1 280px;" ng-if="content.host_is_subdomain">
+                    <div class="cn-fact-label">This host first seen</div>
+                    <div class="cn-fact-value" ng-if="content.host_on_file">{{ content.host_first_seen | date:'yyyy-MM-dd':'UTC' }}</div>
+                    <div class="cn-fact-value cn-none" ng-if="!content.host_on_file">not on file</div>
+                    <div class="cn-fact-sub">
+                        {{ content.host }}<span ng-if="!content.host_on_file"> &middot; no certificate known for this exact name; a wildcard certificate may still cover it</span>
+                    </div>
+                </div>
+                <div class="cn-fact">
+                    <div class="cn-fact-label">New in {{ content.recent_days }} days</div>
+                    <div class="cn-fact-value" ng-class="content.recent_count > 0 ? 'text-warning' : 'cn-none'">{{ content.recent_count }}</div>
+                    <div class="cn-fact-sub">names first seen recently</div>
+                </div>
+                <div class="cn-fact">
+                    <div class="cn-fact-label">Subdomains on file</div>
+                    <div class="cn-fact-value" ng-class="content.count > 0 ? '' : 'cn-none'">{{ content.count | number }}</div>
+                    <div class="cn-fact-sub">seen in public certificates</div>
+                </div>
+                <div class="cn-fact" ng-if="content.count > 0">
+                    <div class="cn-fact-label">Most recent</div>
+                    <div class="cn-fact-value">{{ content.newest_first_seen | date:'yyyy-MM-dd':'UTC' }}</div>
+                    <div class="cn-fact-sub">{{ content.subdomains[0].sub }}</div>
+                </div>
+                <div class="cn-fact" ng-if="content.count > 0">
+                    <div class="cn-fact-label">Oldest</div>
+                    <div class="cn-fact-value">{{ content.oldest_first_seen | date:'yyyy-MM-dd':'UTC' }}</div>
+                    <div class="cn-fact-sub">first certificate for the domain</div>
+                </div>
+            </div>
+
+            <p class="text-muted" ng-if="content.count == 0" style="margin-bottom: 0;">
+                <i class="fa fa-info-circle"></i> No name on file for <b>{{ content.apex }}</b>. crt.name only knows names that appeared in a public certificate.
+            </p>
+
+            <div ng-if="content.count > 0">
+                <!-- 2. Everything on file, most recent first; names seen recently are marked -->
+                <div class="cn-section">
+                    <a href ng-click="content._hideList = !content._hideList"><i class="fa" ng-class="content._hideList ? 'fa-chevron-right' : 'fa-chevron-down'"></i> Subdomains, most recent first ({{ content.shown | number }})</a>
+                </div>
+                <div ng-if="!content._hideList">
+                    <table class="cn-table">
+                        <colgroup><col><col style="width: 170px;"></colgroup>
+                        <thead><tr><th>Subdomain</th><th>First seen (UTC)</th></tr></thead>
+                        <tbody>
+                            <tr ng-repeat="s in content.subdomains | limitTo: (content._showAll ? content.subdomains.length : 100)" ng-class="{'cn-self': s.sub == content.host, 'cn-recent': s.recent}">
+                                <td>{{ s.sub }} <span class="label label-warning" ng-if="s.recent" style="margin-left: 6px;">new</span><span class="label label-default" ng-if="s.sub == content.host && content.host_is_subdomain" style="margin-left: 6px;">this host</span></td>
+                                <td>{{ s.first_seen | date:'yyyy-MM-dd HH:mm':'UTC' }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <p class="cn-more" ng-if="content.shown > 100">
+                        <a href ng-click="content._showAll = !content._showAll">
+                            <span ng-if="!content._showAll">Show all {{ content.shown | number }}</span>
+                            <span ng-if="content._showAll">Show only the 100 most recent</span>
+                        </a>
+                    </p>
+                </div>
+                <p class="text-muted small cn-more" ng-if="content.truncated">
+                    <i class="fa fa-info-circle"></i> {{ content.count | number }} names on file: the report keeps the {{ content.shown | number }} most recent (max_subdomains setting).
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="panel panel-danger" ng-if="!success">
+    <div class="panel-heading">
+        <strong><i class="fa fa-times-circle"></i> crt.name subdomains</strong>: the analyzer failed<span ng-if="artifact.data"> for <b>{{ artifact.data }}</b></span>
+    </div>
+    <div class="panel-body" style="word-wrap: break-word; overflow-wrap: anywhere;">
+        {{ content.errorMessage || "No error message was returned. See the job log in Cortex." }}
+    </div>
+</div>
