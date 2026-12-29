@@ -78,7 +78,10 @@ class FireholBlocklistsAnalyzer(Analyzer):
                         description[ipsetname] += re.sub(r'^\[.*\] \(.*\) [a-zA-Z0-9.\- ]*$', '', l.lstrip('# '))\
                             .replace('\n\n', '\n')
                     else:
-                        if ip == l.strip():
+                        entry = l.strip()
+                        # .ipset files hold single addresses and a few /31 pairs
+                        if entry == ip or ('/' in entry and ipaddress.ip_address(ip)
+                                           in ipaddress.ip_network(u'{}'.format(entry), strict=False)):
                             # On match append to hits and break; next file!
                             hits.append({'list': ipsetname, 'description': description.get(ipsetname),
                                          'file_date': file_date.get(ipsetname)})
