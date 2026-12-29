@@ -1,0 +1,50 @@
+{
+  "name": "CrtName",
+  "version": "1.0",
+  "author": "Fabien Bloume, StrangeBee",
+  "url": "https://github.com/TheHive-Project/Cortex-Analyzers",
+  "license": "AGPL-V3",
+  "description": "List the subdomains of a domain seen in Certificate Transparency logs, with their first-seen dates, using crt.name.",
+  "dataTypeList": [
+    "domain",
+    "fqdn",
+    "url"
+  ],
+  "baseConfig": "CrtName",
+  "command": "CrtName/crtname.py",
+  "config": {
+    "auto_extract": false,
+    "check_tlp": true,
+    "max_tlp": 2,
+    "check_pap": true,
+    "max_pap": 2
+  },
+  "configurationItems": [
+    {
+      "name": "max_subdomains",
+      "description": "Maximum number of subdomains kept in the report, most recently seen first.",
+      "type": "number",
+      "multi": false,
+      "required": false,
+      "defaultValue": 500
+    },
+    {
+      "name": "max_extracted",
+      "description": "Maximum number of subdomains offered as observables to import, most recently seen first. 0 to offer none.",
+      "type": "number",
+      "multi": false,
+      "required": false,
+      "defaultValue": 100
+    }
+  ],
+  "registration_required": false,
+  "subscription_required": false,
+  "free_subscription": true,
+  "service_homepage": "https://crt.name/",
+  "screenshots": [
+    {
+      "path": "assets/CrtName_template_preview.png",
+      "caption": "crt.name: subdomains of a domain, most recently seen first"
+    }
+  ]
+}
