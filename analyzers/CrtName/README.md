@@ -33,7 +33,7 @@ entries (`*.example.org`) are skipped.
 | --- | --- | --- |
 | `crt.name:Subdomains="108"` | info | Always: the number of subdomains on file |
 | `crt.name:NewestSeen="2026-12-23"` | info | Domain observable: date its most recent subdomain was first seen |
-| `crt.name:HostFirstSeen="2024-06-21"` | info | Host name or URL observable: date that exact host was first seen, or `not on file` |
+| `crt.name:HostFirstSeen="2024-06-21"` | info | Host name or URL observable: date that exact host was first seen, `date unknown` when crt.name lists it without a date, or `not on file` |
 
 #### Settings
 
@@ -51,5 +51,7 @@ Every run sends the registered domain of the observable to crt.name, never the f
 name. By default the analyzer does not run on observables above TLP:AMBER or PAP:AMBER
 (`max_tlp` and `max_pap` in the analyzer settings).
 
-crt.name only searches registered domains. A public suffix such as `github.io` is refused; the
-job then fails with the reason given.
+crt.name only searches registered domains. When none can be derived from the observable, as for
+an internal host name (`host.corp.local`), nothing is sent and the job fails with that reason.
+A public suffix such as `github.io` is refused by crt.name; the job then fails with the reason
+given.

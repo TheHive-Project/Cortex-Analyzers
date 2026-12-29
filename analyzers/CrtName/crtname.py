@@ -42,20 +42,23 @@ class CrtNameAnalyzer(Analyzer):
         hostname = observable
         if data_type == "url":
             target = observable if "://" in observable else "http://" + observable
-            hostname = urlparse(target).hostname or ""
+            try:
+                hostname = urlparse(target).hostname or ""
+            except ValueError:
+                # Malformed URL (an unbalanced IPv6 bracket, for example).
+                hostname = ""
         return hostname.strip().lower().rstrip(".")
 
     @staticmethod
     def _registered_domain(hostname):
-        """Registered domain (eTLD+1) of a host name: crt.name only accepts that."""
+        """Registered domain (eTLD+1) of a host name: crt.name only accepts that.
+
+        None when the name has no public suffix, as an internal name (host.corp.local).
+        """
         try:
-            ext = get_tld(hostname, fix_protocol=True, as_object=True)
-            if ext.domain == ext.tld:
-                # The name is itself a public suffix (github.io): nothing to reduce.
-                return hostname
-            return "{}.{}".format(ext.domain, ext.tld)
+            return get_tld(hostname, fix_protocol=True, as_object=True).fld
         except Exception:
-            return hostname
+            return None
 
     def _search(self, domain):
         response = None
@@ -107,6 +110,12 @@ class CrtNameAnalyzer(Analyzer):
         if not host:
             self.error("No host name could be read from the observable.")
         domain = self._registered_domain(host)
+        if not domain:
+            # Nothing is sent: the full name of an internal host must not leave Cortex.
+            self.error(
+                "No registered domain could be derived from '{}': it looks like an internal name. "
+                "Nothing was sent to crt.name.".format(host[:80])
+            )
 
         names = {}
         for row in self._search(domain):
@@ -155,7 +164,13 @@ class CrtNameAnalyzer(Analyzer):
         if raw.get("host_is_subdomain"):
             # For a host name, the date that matters is when that exact host first appeared.
             seen = raw.get("host_first_seen")
-            value = seen[:10] if seen else "not on file"
+            if seen:
+                value = seen[:10]
+            elif raw.get("host_on_file"):
+                # crt.name lists many names without a date.
+                value = "date unknown"
+            else:
+                value = "not on file"
             taxonomies.append(self.build_taxonomy("info", "crt.name", "HostFirstSeen", value))
         elif raw.get("newest_first_seen"):
             # For a domain: date of its last new name. A recent one is worth a look.

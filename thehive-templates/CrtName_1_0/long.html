@@ -39,7 +39,8 @@
             <div class="cn-facts">
                 <div class="cn-fact" style="flex: 2 1 280px;" ng-if="content.host_is_subdomain">
                     <div class="cn-fact-label">This host first seen</div>
-                    <div class="cn-fact-value" ng-if="content.host_on_file">{{ content.host_first_seen | date:'yyyy-MM-dd':'UTC' }}</div>
+                    <div class="cn-fact-value" ng-if="content.host_on_file && content.host_first_seen">{{ content.host_first_seen | date:'yyyy-MM-dd':'UTC' }}</div>
+                    <div class="cn-fact-value cn-none" ng-if="content.host_on_file && !content.host_first_seen">date unknown</div>
                     <div class="cn-fact-value cn-none" ng-if="!content.host_on_file">not on file</div>
                     <div class="cn-fact-sub">
                         {{ content.host }}<span ng-if="!content.host_on_file"> &middot; no certificate known for this exact name; a wildcard certificate may still cover it</span>
