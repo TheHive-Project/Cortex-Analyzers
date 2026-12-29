@@ -71,7 +71,7 @@ class VirusTotalAnalyzer(Analyzer):
                         .get(av, {})
                         .get("category", None)
                     )
-                    if category != "malicious" or category != "suspicious":
+                    if category not in ("malicious", "suspicious"):
                         tags.append("to_{}".format(av))
             artifacts.append(self.build_artifact("file", self.obs_path, tags=tags))
 
@@ -154,7 +154,7 @@ class VirusTotalAnalyzer(Analyzer):
                 data_type = "ip_addresses"
 
             if data_type in ["files", "urls"]:
-                if "contacted_domains" in raw["relations"]:
+                if "contacted_domains" in raw.get("relations", {}):
                     nb_domains = raw["relations"]["contacted_domains"]["meta"]["count"]
                     value = "{} contacted domain(s)".format(nb_domains)
                     if nb_domains == 0:
@@ -225,7 +225,7 @@ class VirusTotalAnalyzer(Analyzer):
                 category = (
                     raw["attributes"][results_field].get(av, {}).get("category", None)
                 )
-                if category != "malicious" or category != "suspicious":
+                if category not in ("malicious", "suspicious"):
                     taxonomies.append(
                         self.build_taxonomy("info", namespace, av, "Not detected!")
                     )
