@@ -1,0 +1,194 @@
+<div ng-if="success">
+
+    <!-- ========== EMAIL / USERNAME: per-machine infostealer hits ========== -->
+    <div class="panel" ng-if="content.view == 'machines'"
+         ng-class="{'panel-warning': content.compromised, 'panel-default': !content.compromised}">
+        <div class="panel-heading">
+            <i class="fa" ng-class="{'fa-exclamation-triangle': content.compromised, 'fa-info-circle': !content.compromised}"></i>
+            Hudson Rock Cavalier: <strong>{{content.observable}}</strong>
+            <a ng-if="content.link" ng-href="{{content.link}}" target="_blank" rel="noopener noreferrer" title="View on Hudson Rock" style="margin-left:6px;"><i class="fa fa-external-link"></i></a>
+            <span class="pull-right" ng-if="content.compromised">
+                <span class="label label-warning">{{content.stealers.length}} machine(s)</span>
+                <span class="label label-default">{{content.total_corporate_services}} corporate services</span>
+                <span class="label label-default">{{content.total_user_services}} user services</span>
+            </span>
+        </div>
+        <div class="panel-body">
+            <p class="text-muted" ng-if="content.message">{{content.message}}</p>
+            <p class="text-muted" ng-if="content.compromised">A hit means the account or machine was exposed, not that the observable is malicious.</p>
+            <p class="text-muted" ng-if="!content.compromised">This says nothing either way: Hudson Rock only sees the stealer logs it has collected.</p>
+            <div class="well well-sm" ng-repeat="s in content.stealers" style="margin-bottom:10px;">
+                <strong>{{s.computer_name || 'Unknown machine'}}</strong> <span class="text-muted" ng-if="s.operating_system">({{s.operating_system}})</span>
+                <span class="label label-default" ng-if="s.stealer_family" style="margin-left:4px;">{{s.stealer_family}}</span>
+                <span class="pull-right text-muted small">{{s.date_compromised}}</span>
+                <br>
+                <span class="text-muted small">
+                    IP: {{s.ip}} &middot;
+                    Corporate services: {{s.total_corporate_services}} &middot;
+                    User services: {{s.total_user_services}}
+                    <span ng-if="s.malware_path && s.malware_path != 'Not Found'"> &middot; Malware path: {{s.malware_path}}</span>
+                    <span ng-if="s.antiviruses.length > 0"> &middot; AV: {{s.antiviruses.join(', ')}}</span>
+                </span>
+                <div class="row" style="margin-top:6px;" ng-if="s.top_logins.length > 0 || s.top_passwords.length > 0">
+                    <div class="col-md-6" ng-if="s.top_logins.length > 0">
+                        <span class="small text-muted">Logins seen on this machine (masked):</span><br>
+                        <span class="label label-default" style="margin:2px;display:inline-block;" ng-repeat="l in s.top_logins track by $index">{{l}}</span>
+                    </div>
+                    <div class="col-md-6" ng-if="s.top_passwords.length > 0">
+                        <span class="small text-muted">Passwords seen on this machine (masked):</span><br>
+                        <span class="label label-warning" style="margin:2px;display:inline-block;" ng-repeat="p in s.top_passwords track by $index">{{p}}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== DOMAIN: aggregate exposure ========== -->
+    <div class="panel" ng-if="content.view == 'domain_stats'"
+         ng-class="{'panel-info': content.compromised, 'panel-default': !content.compromised}">
+        <div class="panel-heading">
+            <i class="fa" ng-class="{'fa-exclamation-triangle': content.compromised, 'fa-info-circle': !content.compromised}"></i>
+            Hudson Rock Cavalier: <strong>{{content.observable}}</strong>
+            <a ng-if="content.link" ng-href="{{content.link}}" target="_blank" rel="noopener noreferrer" title="View on Hudson Rock" style="margin-left:6px;"><i class="fa fa-external-link"></i></a>
+            <span class="pull-right" ng-if="content.compromised">
+                <span class="label label-info">{{content.total}} records</span>
+                <span class="label label-default" ng-if="content.total_urls" title="Distinct URLs seen in stealer logs for this domain, more than the samples shown below">{{content.total_urls}} distinct URLs</span>
+                <span class="label label-info" ng-if="content.is_shopify">Shopify store</span>
+            </span>
+        </div>
+
+        <div class="panel-body" ng-if="content.parent_lookup" style="padding-bottom:0;">
+            <div class="alert alert-warning" style="padding:8px 12px; margin-bottom:0;">
+                Searched as <b>{{content.queried_domain}}</b>, the registered domain of <b>{{content.observable}}</b>: records are filed by registered domain, not by host.
+            </div>
+        </div>
+
+        <div class="panel-body" ng-if="!content.compromised">
+            No infostealer records found for <b>{{content.queried_domain || content.observable}}</b>. This says nothing either way: Hudson Rock only sees the stealer logs it has collected.
+        </div>
+
+        <div class="panel-body" ng-if="content.compromised">
+            <div class="row">
+                <div class="col-md-7">
+                    <dl class="dl-horizontal" style="margin-bottom:0;">
+                        <dt>Employees</dt><dd>{{content.employees}}</dd>
+                        <dt>Users</dt><dd>{{content.users}}</dd>
+                        <dt>Third parties</dt><dd>{{content.third_parties}}</dd>
+                        <dt>Last employee</dt><dd>{{content.last_employee_compromised || 'N/A'}}</dd>
+                        <dt>Last user</dt><dd>{{content.last_user_compromised || 'N/A'}}</dd>
+                    </dl>
+                </div>
+                <div class="col-md-5">
+                    <div ng-if="content.stealer_family_counts.length > 0">
+                        <strong>Malware families</strong><br>
+                        <span class="label label-default" style="margin:2px;display:inline-block;"
+                              ng-repeat="f in content.stealer_family_counts">{{f.name}} ({{f.count}})</span>
+                    </div>
+                    <div style="margin-top:8px;" ng-if="content.applications.length > 0">
+                        <strong>Applications</strong><br>
+                        <span class="label label-default" style="margin:2px;display:inline-block;"
+                              ng-repeat="a in content.applications track by $index">{{a}}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row" style="margin-top:16px;" ng-if="content.employee_passwords.totalPass || content.user_passwords.totalPass">
+                <div class="col-md-6" ng-if="content.employee_passwords.totalPass">
+                    <strong>Employee password strength</strong>
+                    <span class="text-muted">({{content.employee_passwords.totalPass}})</span>
+                    <div class="progress" style="margin:4px 0 2px 0; height:18px;">
+                        <div class="progress-bar progress-bar-danger" style="width:{{content.employee_passwords.too_weak.perc}}%" title="Too weak"></div>
+                        <div class="progress-bar progress-bar-warning" style="width:{{content.employee_passwords.weak.perc}}%" title="Weak"></div>
+                        <div class="progress-bar progress-bar-info" style="width:{{content.employee_passwords.medium.perc}}%" title="Medium"></div>
+                        <div class="progress-bar progress-bar-success" style="width:{{content.employee_passwords.strong.perc}}%" title="Strong"></div>
+                    </div>
+                    <span class="small"><span class="text-danger">&#9632;</span> Too weak {{content.employee_passwords.too_weak.perc}}%
+                        &nbsp;<span style="color:#f0ad4e;">&#9632;</span> Weak {{content.employee_passwords.weak.perc}}%
+                        &nbsp;<span class="text-info">&#9632;</span> Medium {{content.employee_passwords.medium.perc}}%
+                        &nbsp;<span class="text-success">&#9632;</span> Strong {{content.employee_passwords.strong.perc}}%</span>
+                </div>
+                <div class="col-md-6" ng-if="content.user_passwords.totalPass">
+                    <strong>User password strength</strong>
+                    <span class="text-muted">({{content.user_passwords.totalPass}})</span>
+                    <div class="progress" style="margin:4px 0 2px 0; height:18px;">
+                        <div class="progress-bar progress-bar-danger" style="width:{{content.user_passwords.too_weak.perc}}%" title="Too weak"></div>
+                        <div class="progress-bar progress-bar-warning" style="width:{{content.user_passwords.weak.perc}}%" title="Weak"></div>
+                        <div class="progress-bar progress-bar-info" style="width:{{content.user_passwords.medium.perc}}%" title="Medium"></div>
+                        <div class="progress-bar progress-bar-success" style="width:{{content.user_passwords.strong.perc}}%" title="Strong"></div>
+                    </div>
+                    <span class="small"><span class="text-danger">&#9632;</span> Too weak {{content.user_passwords.too_weak.perc}}%
+                        &nbsp;<span style="color:#f0ad4e;">&#9632;</span> Weak {{content.user_passwords.weak.perc}}%
+                        &nbsp;<span class="text-info">&#9632;</span> Medium {{content.user_passwords.medium.perc}}%
+                        &nbsp;<span class="text-success">&#9632;</span> Strong {{content.user_passwords.strong.perc}}%</span>
+                </div>
+            </div>
+
+            <div style="margin-top:16px;" ng-if="content.employee_urls.length > 0">
+                <strong>Employee URLs seen in stealer logs</strong>
+                <table class="table table-condensed table-striped">
+                    <thead><tr><th>URL</th><th class="text-right">Occurrences</th></tr></thead>
+                    <tbody>
+                        <tr ng-repeat="u in content.employee_urls | limitTo:8">
+                            <td title="{{u.value}}" style="word-break:break-all;">{{u.value | ellipsis:80}}</td>
+                            <td class="text-right text-nowrap">{{u.occurrence}}</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p class="text-muted small" ng-if="content.employee_urls.length > 8">+{{content.employee_urls.length - 8}} more not shown</p>
+            </div>
+
+            <div style="margin-top:16px;" ng-if="content.client_urls.length > 0">
+                <strong>User/client URLs seen in stealer logs</strong>
+                <table class="table table-condensed table-striped">
+                    <thead><tr><th>URL</th><th class="text-right">Occurrences</th></tr></thead>
+                    <tbody>
+                        <tr ng-repeat="u in content.client_urls | limitTo:8">
+                            <td title="{{u.value}}" style="word-break:break-all;">{{u.value | ellipsis:80}}</td>
+                            <td class="text-right text-nowrap">{{u.occurrence}}</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p class="text-muted small" ng-if="content.client_urls.length > 8">+{{content.client_urls.length - 8}} more not shown</p>
+            </div>
+
+            <div style="margin-top:16px;" ng-if="content.third_party_domains.length > 0">
+                <strong>Third-party domains seen in stealer logs</strong>
+                <table class="table table-condensed table-striped">
+                    <thead><tr><th>Domain</th><th class="text-right">Occurrences</th></tr></thead>
+                    <tbody>
+                        <tr ng-repeat="d in content.third_party_domains | limitTo:8">
+                            <td title="{{d.value}}" style="word-break:break-all;">{{d.value | ellipsis:80}}</td>
+                            <td class="text-right text-nowrap">{{d.occurrence}}</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p class="text-muted small" ng-if="content.third_party_domains.length > 8">+{{content.third_party_domains.length - 8}} more not shown</p>
+            </div>
+
+            <div style="margin-top:8px;" ng-if="content.antiviruses.total">
+                <strong>Antivirus on infected machines</strong>
+                <span class="text-muted">
+                    &nbsp;{{content.antiviruses.found}}% found &middot;
+                    {{content.antiviruses.not_found}}% not found &middot;
+                    {{content.antiviruses.free}}% free AV
+                </span>
+                <br>
+                <span class="label label-default" style="margin:2px;display:inline-block;"
+                      ng-repeat="av in content.antiviruses.list | limitTo:8">{{av.name}} ({{av.count}})</span>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div class="panel panel-danger" ng-if="!success">
+	<div class="panel-heading">
+		Hudson Rock Cavalier Report <b>Error</b>
+	</div>
+	<div class="panel-body">
+		<dl class="dl-horizontal">
+			<dt>Error: </dt>
+			<dd>{{content.errorMessage}}</dd>
+		</dl>
+	</div>
+</div>
