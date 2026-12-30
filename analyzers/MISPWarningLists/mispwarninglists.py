@@ -59,14 +59,14 @@ class MISPWarninglistsAnalyzer(Analyzer):
 
     def lastlocalcommit(self):
         try:
-            with io.open("{}/.git/refs/heads/master".format(self.path), "r") as fh:
+            with io.open("{}/.git/refs/heads/main".format(self.path), "r") as fh:
                 return fh.read().strip("\n")
         except Exception as e:
             return "Error: could not get local commit hash ({}).".format(e)
 
     @staticmethod
     def lastremotecommit():
-        url = "https://api.github.com/repos/misp/misp-warninglists/branches/master"
+        url = "https://api.github.com/repos/misp/misp-warninglists/branches/main"
         try:
             result_dict = requests.get(url).json()
             return result_dict["commit"]["sha"]
@@ -103,14 +103,14 @@ class MISPWarninglistsAnalyzer(Analyzer):
                     if data.lower() in list.get("values", []):
                         results.append({"name": list.get("name")})
 
-                self.report(
-                    {
-                        "results": results,
-                        "mode": "json",
-                        "is_uptodate": self.lastlocalcommit()
-                        == self.lastremotecommit(),
-                    }
-                )
+            self.report(
+                {
+                    "results": results,
+                    "mode": "json",
+                    "is_uptodate": self.lastlocalcommit()
+                    == self.lastremotecommit(),
+                }
+            )
         else:
             field = None
             if self.data_type == "ip":
