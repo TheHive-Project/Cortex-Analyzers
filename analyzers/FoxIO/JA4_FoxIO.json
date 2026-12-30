@@ -1,6 +1,6 @@
 {
     "name": "JA4_FoxIO",
-    "version": "1.0",
+    "version": "1.1",
     "author": "Florian Perret @cyber_pescadito",
     "url": "https://github.com/cyberpescadito/Cortex-Analyzers/tree/master/analyzers/JA4_FoxIO",
     "license": "AGPL-V3",
@@ -9,9 +9,17 @@
     "command": "FoxIO/JA4_FoxIO.py",
     "baseConfig": "FoxIO",
     "configurationItems": [
+        {
+            "name": "url",
+            "description": "URL of a JA4DB endpoint returning the fingerprint database as a JSON list. The former public download (https://ja4db.com/api/read/) has been retired and JA4DB access is now handled by FoxIO, so set this to an endpoint you have access to.",
+            "type": "string",
+            "multi": false,
+            "required": false,
+            "defaultValue": "https://ja4db.com/api/read/"
+        }
     ],
-    "registration_required": false,
-    "subscription_required": false,
-    "free_subscription": true,
-    "service_homepage": "https://ja4db.com/"
-  }
+    "registration_required": true,
+    "subscription_required": true,
+    "free_subscription": false,
+    "service_homepage": "https://ja4db.foxio.io/"
+}
