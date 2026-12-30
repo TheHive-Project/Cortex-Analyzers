@@ -1,0 +1,68 @@
+<!-- Success -->
+<div class="panel panel-info" ng-if="success">
+    <div class="panel-heading">
+        IPWho.org location and network of <strong>{{(artifact.data || artifact.attachment.name) | fang}}</strong>
+    </div>
+    <div class="panel-body">
+        <p class="text-muted">An IP address location is an estimate. A field the API has no value for is shown as "-".</p>
+        <table class="table table-hover">
+            <tr>
+                <th>Country</th>
+                <td>{{content.location.country || content.location.country_code || "-"}} <span ng-if="content.location.country && content.location.country_code">({{content.location.country_code}})</span></td>
+            </tr>
+            <tr>
+                <th>Region</th>
+                <td>{{content.location.region || "-"}}</td>
+            </tr>
+            <tr>
+                <th>City</th>
+                <td>{{content.location.city || "-"}}</td>
+            </tr>
+            <tr>
+                <th>Postal code</th>
+                <td>{{content.location.postal_code || "-"}}</td>
+            </tr>
+            <tr>
+                <th>Latitude</th>
+                <td>{{content.location.latitude !== null && content.location.latitude !== undefined ? content.location.latitude : "-"}}</td>
+            </tr>
+            <tr>
+                <th>Longitude</th>
+                <td>{{content.location.longitude !== null && content.location.longitude !== undefined ? content.location.longitude : "-"}}</td>
+            </tr>
+            <tr ng-if="content.location.accuracy_radius !== null && content.location.accuracy_radius !== undefined">
+                <th>Accuracy radius</th>
+                <td>{{content.location.accuracy_radius}} km</td>
+            </tr>
+            <tr>
+                <th>AS number</th>
+                <td>{{content.network.asn ? "AS" + content.network.asn : "-"}}</td>
+            </tr>
+            <tr>
+                <th>AS name</th>
+                <td>{{content.network.as_name || "-"}}</td>
+            </tr>
+            <tr>
+                <th>ISP</th>
+                <td>{{content.network.isp || "-"}}</td>
+            </tr>
+            <tr>
+                <th>Organization</th>
+                <td>{{content.network.organization || "-"}}</td>
+            </tr>
+        </table>
+    </div>
+</div>
+
+<!-- General error -->
+<div class="panel panel-danger" ng-if="!success">
+    <div class="panel-heading">
+        <strong>{{(artifact.data || artifact.attachment.name) | fang}}</strong>
+    </div>
+    <div class="panel-body">
+        <dl class="dl-horizontal" ng-if="content.errorMessage">
+            <dt><i class="fa fa-warning"></i> IPWho.org:</dt>
+            <dd class="wrap">{{content.errorMessage}}</dd>
+        </dl>
+    </div>
+</div>

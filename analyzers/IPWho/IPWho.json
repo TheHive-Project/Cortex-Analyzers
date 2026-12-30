@@ -1,0 +1,24 @@
+{
+  "name": "IPWho",
+  "version": "1.0",
+  "author": "IPWho.org",
+  "url": "https://github.com/TheHive-Project/Cortex-Analyzers",
+  "license": "AGPL-V3",
+  "description": "Look up the location and network of an IP address with IPWho.org: country, region, city, postal code, coordinates, AS number, AS name, ISP and organization.",
+  "dataTypeList": ["ip"],
+  "baseConfig": "IPWho",
+  "command": "IPWho/ipwho.py",
+  "configurationItems": [
+    {
+      "name": "key",
+      "description": "IPWho.org API key. A free key works, within its rate limit.",
+      "type": "string",
+      "multi": false,
+      "required": true
+    }
+  ],
+  "registration_required": true,
+  "subscription_required": false,
+  "free_subscription": true,
+  "service_homepage": "https://www.ipwho.org"
+}
