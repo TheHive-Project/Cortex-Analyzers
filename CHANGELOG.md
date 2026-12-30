@@ -1,5 +1,31 @@
 # Changelog
 
+## [3.12.0](https://github.com/TheHive-Project/Cortex-Analyzers/tree/3.12.0) (2026-12-30)
+
+[Full Changelog](https://github.com/TheHive-Project/Cortex-Analyzers/compare/3.11.1...3.12.0)
+
+**Merged pull requests:**
+
+-  Velociraptor: robustness improvement [\#1618](https://github.com/TheHive-Project/Cortex-Analyzers/pull/1618) ([nusantara-self](https://github.com/nusantara-self))
+- OTXQuery, Shodan: fix summaries that fail [\#1617](https://github.com/TheHive-Project/Cortex-Analyzers/pull/1617) ([gorkemhayan](https://github.com/gorkemhayan))
+- Inoitsu: make the analyzer work again [\#1616](https://github.com/TheHive-Project/Cortex-Analyzers/pull/1616) ([gorkemhayan](https://github.com/gorkemhayan))
+- HudsonRockCavalier: do not send internal names and addresses [\#1615](https://github.com/TheHive-Project/Cortex-Analyzers/pull/1615) ([gorkemhayan](https://github.com/gorkemhayan))
+- Add CrtName analyzer [\#1613](https://github.com/TheHive-Project/Cortex-Analyzers/pull/1613) ([nusantara-self](https://github.com/nusantara-self))
+- MISPWarningLists: report once and compare with the main branch [\#1610](https://github.com/TheHive-Project/Cortex-Analyzers/pull/1610) ([RoshFps](https://github.com/RoshFps))
+- FireHOL: match whole addresses in ipset files [\#1609](https://github.com/TheHive-Project/Cortex-Analyzers/pull/1609) ([RoshFps](https://github.com/RoshFps))
+- Add Hudson Rock Cavalier analyzer [\#1608](https://github.com/TheHive-Project/Cortex-Analyzers/pull/1608) ([nusantara-self](https://github.com/nusantara-self))
+- EmlParser: keep attachments that share a name or have no type [\#1606](https://github.com/TheHive-Project/Cortex-Analyzers/pull/1606) ([gorkemhayan](https://github.com/gorkemhayan))
+- MsgParser: offer attachments that have a content id [\#1605](https://github.com/TheHive-Project/Cortex-Analyzers/pull/1605) ([gorkemhayan](https://github.com/gorkemhayan))
+- VirusTotal: keep the verdict in the summary, fix "Not detected!" tags [\#1604](https://github.com/TheHive-Project/Cortex-Analyzers/pull/1604) ([gorkemhayan](https://github.com/gorkemhayan))
+- PaloAltoNGFW: take the observable of an alert by its data type [\#1603](https://github.com/TheHive-Project/Cortex-Analyzers/pull/1603) ([gorkemhayan](https://github.com/gorkemhayan))
+- Elasticsearch: keep the hits of every endpoint, search the fields of e-mails [\#1602](https://github.com/TheHive-Project/Cortex-Analyzers/pull/1602) ([Bungic](https://github.com/Bungic))
+- Virusshare: do not replace the report of a found hash with "Not Found" [\#1601](https://github.com/TheHive-Project/Cortex-Analyzers/pull/1601) ([Bungic](https://github.com/Bungic))
+- Add Tranco analyzer [\#1599](https://github.com/TheHive-Project/Cortex-Analyzers/pull/1599) ([nusantara-self](https://github.com/nusantara-self))
+- SendGrid: fail the job when the message is not sent [\#1596](https://github.com/TheHive-Project/Cortex-Analyzers/pull/1596) ([Bungic](https://github.com/Bungic))
+- Wazuh: build the active-response request body with json.dumps [\#1590](https://github.com/TheHive-Project/Cortex-Analyzers/pull/1590) ([gorkemhayan](https://github.com/gorkemhayan))
+- Nessus: check every address of an fqdn against allowed\_network [\#1589](https://github.com/TheHive-Project/Cortex-Analyzers/pull/1589) ([gorkemhayan](https://github.com/gorkemhayan))
+- EmlParser: read a body part without a Content-Type as text/plain [\#1588](https://github.com/TheHive-Project/Cortex-Analyzers/pull/1588) ([gorkemhayan](https://github.com/gorkemhayan))
+
 ## [3.11.1](https://github.com/TheHive-Project/Cortex-Analyzers/tree/3.11.1) (2026-12-21)
 
 [Full Changelog](https://github.com/TheHive-Project/Cortex-Analyzers/compare/3.11.0...3.11.1)
