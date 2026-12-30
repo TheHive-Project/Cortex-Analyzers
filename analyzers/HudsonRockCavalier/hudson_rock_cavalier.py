@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # encoding: utf-8
 
+from ipaddress import ip_address
 from urllib.parse import quote
 
 import requests
@@ -73,6 +74,14 @@ class HudsonRockCavalierAnalyzer(Analyzer):
             return None
 
     @staticmethod
+    def _is_public_ip(value):
+        try:
+            address = ip_address(value)
+        except ValueError:
+            return False
+        return address.is_global and not (address.is_multicast or address.is_reserved)
+
+    @staticmethod
     def _top_occurrences(entries, value_key, limit=15):
         items = [e for e in entries or [] if isinstance(e, dict) and e.get(value_key)]
         items.sort(key=lambda e: e.get("occurrence") or 0, reverse=True)
@@ -91,6 +100,8 @@ class HudsonRockCavalierAnalyzer(Analyzer):
         return sorted(counts, key=lambda f: f["count"], reverse=True)
 
     def _identity(self, observable):
+        if self.data_type == "ip" and not self._is_public_ip(observable):
+            self.error("'{}' is not a public IP address. Nothing was sent to Hudson Rock.".format(observable[:80]))
         endpoint, parameter, obs_type = IDENTITY_LOOKUPS[self.data_type]
         data = self._get(endpoint, {parameter: observable})
         stealers = [s for s in data.get("stealers") or [] if isinstance(s, dict)]
@@ -121,10 +132,15 @@ class HudsonRockCavalierAnalyzer(Analyzer):
         }
 
     def _domain(self, observable):
-        domain = observable
-        if self.data_type == "fqdn":
-            # Records are filed under the registered domain: a host name returns nothing.
-            domain = self._registered_domain(observable) or observable
+        registered_domain = self._registered_domain(observable)
+        if not registered_domain:
+            # Nothing is sent: the name of an internal host must not leave Cortex.
+            self.error(
+                "No registered domain could be derived from '{}': it looks like an internal name. "
+                "Nothing was sent to Hudson Rock.".format(observable[:80])
+            )
+        # Records are filed under the registered domain: a host name returns nothing.
+        domain = registered_domain if self.data_type == "fqdn" else observable
 
         data = self._get("search-by-domain", {"domain": domain})
         inner = data.get("data") if isinstance(data.get("data"), dict) else {}

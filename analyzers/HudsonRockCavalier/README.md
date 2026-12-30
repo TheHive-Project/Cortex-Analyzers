@@ -52,6 +52,9 @@ Every run sends the observable (email, username, IP address or domain) to Hudson
 default the analyzer does not run on observables above TLP:AMBER or PAP:AMBER (`max_tlp` and
 `max_pap` in the analyzer settings).
 
+Nothing is sent for a private or reserved IP address, or for a domain or host name without a
+public suffix (`host.corp.local`): the job fails and says so.
+
 Hudson Rock refuses some searches, such as reserved domains (`example.com`) and malformed
 emails; the job then fails with the reason given.
 
