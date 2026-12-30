@@ -7,6 +7,7 @@ from panos import firewall
 import panos.objects
 import panos.policies
 import json
+from observables import get_observable
 
 class Unblock_domain(Responder):
     def __init__(self):
@@ -26,12 +27,7 @@ class Unblock_domain(Responder):
         if self.instance_type == 'alert':
             alertId = self.get_param('data.id')
             response = self.api.get_alert(alertId)
-            ioc=None
-            for i in response.json().get("artifacts"):
-                if i.get('dataType') == 'hostname':
-                    ioc = i.get('data').replace('[', '').replace(']', '')
-            if ioc is None:
-                self.error('No hostname observable in this alert')
+            ioc = get_observable(self, response.json().get("artifacts"), 'hostname')
         if self.instance_type == 'case':
             import requests
             case_id = self.get_param('data._id')
@@ -44,11 +40,7 @@ class Unblock_domain(Responder):
             r = requests.post(thehive_api_url_case_search, data=json.dumps(payload), headers=headers)
             if r.status_code != requests.codes.ok:
                 self.error(json.dumps(r.text))
-            a=None
-            data = r.json()
-            for n in data:
-               if n.get('dataType') == 'hostname':
-                   ioc=n.get('data')
+            ioc = get_observable(self, r.json(), 'hostname')
         fw = firewall.Firewall(self.hostname_PaloAltoNGFW, api_username=self.User_PaloAltoNGFW, api_password=self.Password_PaloAltoNGFW)
         panos.objects.AddressGroup.refreshall(fw)
                 

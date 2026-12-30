@@ -6,6 +6,7 @@ from thehive4py.api import TheHiveApi
 from panos import firewall
 import panos.policies
 import json
+from observables import get_observable
 
 class Block_user(Responder):
     def __init__(self):
@@ -25,12 +26,7 @@ class Block_user(Responder):
         if self.instance_type == 'alert':
             alertId = self.get_param('data.id')
             response = self.api.get_alert(alertId)
-            user=None
-            for i in response.json().get("artifacts"):
-                if i.get('dataType') == 'username':
-                    user = i.get('data').replace('[', '').replace(']', '')
-            if user is None:
-                self.error('No username observable in this alert')
+            user = get_observable(self, response.json().get("artifacts"), 'username')
         if self.instance_type == 'case':
             import requests
             case_id = self.get_param('data._id')
@@ -43,11 +39,7 @@ class Block_user(Responder):
             r = requests.post(thehive_api_url_case_search, data=json.dumps(payload), headers=headers)
             if r.status_code != requests.codes.ok:
                 self.error(json.dumps(r.text))
-            a=None
-            data = r.json()
-            for n in data:
-               if n.get('dataType') == 'username':
-                   user=n.get('data')
+            user = get_observable(self, r.json(), 'username')
         fw = firewall.Firewall(self.hostname_PaloAltoNGFW, api_username=self.User_PaloAltoNGFW, api_password=self.Password_PaloAltoNGFW)
         rulebase = panos.policies.Rulebase()
         fw.add(rulebase)
