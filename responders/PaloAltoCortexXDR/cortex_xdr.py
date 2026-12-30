@@ -437,17 +437,13 @@ class PaloAltoCortexXDRResponder(Responder):
                 'group_action_id': action_id
             }
         })
-        return response_json['reply']['data']
+        return response_json['reply']
 
     def poll_action_status(self, action_id, action_type):
         """Check status of an action until it is finished"""
         action_status = {}
-        # Since scans can take hours, if we see that the scan is in progress
-        # or pending then we'll return success.
-        terminal_statuses = [
-            'CANCELLED', 'ABORTED', 'EXPIRED', 'COMPLETED_SUCCESSFULLY',
-            'FAILED', 'TIMEOUT', 'SCAN_STATUS_IN_PROGRESS', 'IN_PROGRESS',
-            'PENDING']
+        pending_statuses = ['PENDING', 'IN_PROGRESS', 'PENDING_ABORT']
+        success_statuses = ['COMPLETED_SUCCESSFULLY']
 
         if action_type in ['isolate', 'unisolate']:
             interval = self.isolate_polling_interval
@@ -455,31 +451,46 @@ class PaloAltoCortexXDRResponder(Responder):
         else:
             interval = self.scan_polling_interval
             max_tries = self.scan_max_polling_retries
+            # Since scans can take hours, if we see that the scan is in
+            # progress or pending then we'll return success.
+            success_statuses += [
+                'SCAN_STATUS_IN_PROGRESS', 'IN_PROGRESS', 'PENDING']
+            if action_type == 'cancel_scan':
+                # These can describe the scan that was cancelled
+                success_statuses += ['CANCELLED', 'ABORTED']
 
-        tries = 0
-        while (not action_status
-               or (tries < max_tries
-                   and not all([status in terminal_statuses
-                                for status in action_status.values()]))
-               ):
+        for _ in range(max(1, int(max_tries))):
             time.sleep(interval)
-            action_status = self.get_action_status(action_id)
-            tries += 1
+            reply = self.get_action_status(action_id)
+            # A mapping from endpoint IDs to status string
+            action_status = reply.get('data') or {}
+            if action_status and all(
+                    status in success_statuses
+                    for status in action_status.values()):
+                return {'success': True, 'action_status': action_status}
+            if action_status and not any(
+                    status in pending_statuses
+                    for status in action_status.values()):
+                message = (
+                    f'The {action_type} action {action_id} did not succeed'
+                    f' on every endpoint: {action_status}.'
+                )
+                return {
+                    'success': False,
+                    'message': message,
+                    'action_status': action_status,
+                    'error_reasons': reply.get('errorReasons')
+                }
 
-        # Action status should be a mapping from endpoint IDs to status string,
-        # so check if any of the statuses has not reached a terminal state
-        if not all([x in terminal_statuses for x in action_status.values()]):
-            message = (
-                f'Timed out waiting to get status on scan action {action_id}.'
-                f' Last status was: {action_status}.'
-            )
-            return {
-                'success': False,
-                'message': message,
-                'action_status': action_status
-            }
-        else:
-            return {'success': True, 'action_status': action_status}
+        message = (
+            f'Timed out waiting to get status on {action_type} action'
+            f' {action_id}. Last status was: {action_status}.'
+        )
+        return {
+            'success': False,
+            'message': message,
+            'action_status': action_status
+        }
 
     def isolate_endpoints(self, endpoints: List[Endpoint]):
         """Isolate one or more endpoints"""
@@ -612,9 +623,24 @@ class PaloAltoCortexXDRResponder(Responder):
         endpoints = endpoints_response['endpoints']
 
         if self.service in ['isolate', 'unisolate']:
+            # An uninstalled agent can't be isolated, a reinstalled one has
+            # a new entry
+            endpoints = [
+                e for e in endpoints
+                if e.get('endpoint_status') != 'UNINSTALLED']
             if len(endpoints) == 0:
                 self.error('Could not find any endpoints searching'
                            f' {filter_field} for {o_data}')
+
+            # One address or host name can belong to several endpoints
+            if len(endpoints) > 1 and not self.allow_multi_target:
+                found = ', '.join(
+                    f"{e['endpoint_name']} ({e['endpoint_id']})"
+                    for e in endpoints[:10])
+                self.error(
+                    f'{len(endpoints)} endpoints match {o_data}: {found}.'
+                    ' Nothing was done, because multiple targets are'
+                    ' disallowed in the responder configuration.')
 
             if self.service == 'isolate':
                 desired_state = 'AGENT_ISOLATED'

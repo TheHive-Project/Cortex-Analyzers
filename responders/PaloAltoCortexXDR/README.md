@@ -16,4 +16,4 @@ This responder interacts with the Cortex XDR API to support the following action
 * **Allow List**: add a file hash to the Cortex XDR allow list. Accepts multiple inputs at once if your observable is a multi-line value with one hash per line.
 * **Restore File**: restore a quarantined file on all endpoints where it was quarantined. Operates on a single hash observable.
 
-For Isolate and Unisolate, the responder can be configured to accept multi-line observables (one entry per line) by enabling `allow_multiple_isolation_targets` in the responder configuration. This is disabled by default as a safety mechanism.
+For Isolate and Unisolate, the responder can be configured to accept multi-line observables (one entry per line) by enabling `allow_multiple_isolation_targets` in the responder configuration. This is disabled by default as a safety mechanism. When it is disabled, they also stop with an error if several endpoints match the observable, for example the same internal IP in two networks.
