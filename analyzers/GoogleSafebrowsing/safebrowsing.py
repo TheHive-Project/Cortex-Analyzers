@@ -1,8 +1,11 @@
-import json
 import requests
 
 
 class SearchTypeNotSupportedError(Exception):
+    pass
+
+
+class SafebrowsingError(Exception):
     pass
 
 
@@ -73,15 +76,36 @@ class SafebrowsingClient:
         :return: Results
         :rtype: str
         """
-        return json.loads(
-                self.session.post(
-                    self.url,
-                    json=self.__prepare_body(
-                        search_value=search_value,
-                        search_type=search_type
-                    )
-                ).text
+        # The URL contains the API key, so it must not be part of an error message
+        try:
+            response = self.session.post(
+                self.url,
+                json=self.__prepare_body(
+                    search_value=search_value,
+                    search_type=search_type
+                )
             )
+        except requests.exceptions.RequestException as e:
+            raise SafebrowsingError(
+                'Unable to reach the Google Safe Browsing API ({}).'.format(type(e).__name__)
+            ) from None
+
+        try:
+            result = response.json()
+        except ValueError:
+            result = None
+
+        # Without this check an API error has no matches and looks like a safe URL
+        if response.status_code != 200 or not isinstance(result, dict):
+            error = result.get('error') if isinstance(result, dict) else None
+            message = str(error.get('message')) if isinstance(error, dict) else 'unexpected answer'
+            # Google repeats the key in some messages, for example when it is suspended
+            if self.api_key:
+                message = message.replace(self.api_key, 'REMOVED')
+            raise SafebrowsingError(
+                'Google Safe Browsing API error (HTTP {}): {}'.format(response.status_code, message)
+            )
+        return result
 
     def query_url(self, url):
         return self.__query_safebrowsing(search_value=url, search_type='url')

@@ -45,7 +45,10 @@ class SafebrowsingAnalyzer(Analyzer):
 
     def run(self):
         report = []
-        result = self.sb.query_url(self.get_data())
+        try:
+            result = self.sb.query_url(self.get_data())
+        except safebrowsing.SafebrowsingError as e:
+            self.error(str(e))
         for match in result.get('matches', []):
             report.append({
                 'platform': match.get('platformType'),
