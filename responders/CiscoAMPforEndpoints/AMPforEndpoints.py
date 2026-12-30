@@ -76,7 +76,7 @@ class AMPforEndpoints(Responder):
 
             if response.status_code == 201:
                 self.report({"message": "SHA256 Added to SCD"})
-            if response.status_code == 409:
+            elif response.status_code == 409:
                 self.error("SHA256 already on SCD list")
             else:
                 self.error("Failed to add to blacklist.")
@@ -169,9 +169,7 @@ class AMPforEndpoints(Responder):
         if dataType == "hash" and self.service in ("scdadd", "scdremove"):
             sha256 = self.get_param("data.data", None)
             caseId = self.get_param("data.case.caseId", None, "caseId is missing")
-            title = self.get_param("data.case.title", None, "title is missing").encode(
-                "utf-8"
-            )
+            title = self.get_param("data.case.title", None, "title is missing")
 
             # Valide a valid SHA256 was provided
             if not re.match(r"^[A-Fa-f0-9]{64}$", sha256):
@@ -185,7 +183,7 @@ class AMPforEndpoints(Responder):
             if self.service == "scdremove":
                 scd_remove(self.amp_cloud, self.scd_guid, sha256)
 
-        if dataType == "other" and self.service in (
+        elif dataType == "other" and self.service in (
             "moveguid",
             "isolationstart",
             "isolationstop",
@@ -225,15 +223,17 @@ class AMPforEndpoints(Responder):
                 isolation_stop(self.amp_cloud, connector_guid)
 
         # Return an error for all other datatypes
-        self.error(
-            "Incorrect dataType received '{}' as '{}'".format(
-                self.get_param("data.data", None), dataType
+        else:
+            self.error(
+                "Incorrect dataType received '{}' as '{}'".format(
+                    self.get_param("data.data", None), dataType
+                )
             )
-        )
 
     def operations(self, raw):
         if self.service == "scdadd":
             return [self.build_operation("AddTagToArtifact", tag="AMP:blocked")]
+        return []
 
 
 if __name__ == "__main__":
