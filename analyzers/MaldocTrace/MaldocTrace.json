@@ -1,0 +1,57 @@
+{
+  "name": "MaldocTrace",
+  "version": "1.0",
+  "author": "Ialle Teixeira",
+  "url": "https://github.com/TheHive-Project/Cortex-Analyzers",
+  "license": "AGPL-V3",
+  "description": "Emulate the macros and scripts of a document (Office, RTF, OneNote, PDF, LNK, VBS, JS, HTA, emails, archives) with MaldocTrace: verdict, recovered commands, payloads and indicators. Local analysis, the file is never executed.",
+  "dataTypeList": ["file"],
+  "baseConfig": "MaldocTrace",
+  "config": {
+    "check_tlp": false,
+    "max_tlp": 3,
+    "check_pap": false,
+    "max_pap": 3
+  },
+  "command": "MaldocTrace/maldoctrace_analyzer.py",
+  "configurationItems": [
+    {
+      "name": "timeout",
+      "description": "Time limit of the emulation, in seconds",
+      "type": "number",
+      "multi": false,
+      "required": false,
+      "defaultValue": 120
+    },
+    {
+      "name": "passwords",
+      "description": "Passwords to try on encrypted documents and archives, besides the common ones",
+      "type": "string",
+      "multi": true,
+      "required": false
+    },
+    {
+      "name": "max_artifacts",
+      "description": "Largest number of indicators returned as observables",
+      "type": "number",
+      "multi": false,
+      "required": false,
+      "defaultValue": 100
+    }
+  ],
+  "registration_required": false,
+  "subscription_required": false,
+  "free_subscription": true,
+  "integration_type": "local",
+  "service_homepage": "https://github.com/debugactiveprocess/MaldocTrace",
+  "service_logo": {
+    "path": "assets/maldoctrace-logo.png",
+    "caption": "logo"
+  },
+  "screenshots": [
+    {
+      "path": "assets/long_report.png",
+      "caption": "MaldocTrace: long report"
+    }
+  ]
+}
