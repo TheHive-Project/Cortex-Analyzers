@@ -1,0 +1,54 @@
+<div class="panel panel-info" ng-if="success">
+    <div class="panel-heading">
+        <strong>NetBox lookup</strong>: <b>{{content.ip}}</b>
+        <span class="pull-right">
+            <span class="label" ng-class="content.addresses.length ? 'label-info' : 'label-default'">{{content.addresses.length ? content.addresses.length + ' record' + (content.addresses.length > 1 ? 's' : '') : 'not registered'}}</span>
+        </span>
+    </div>
+    <div class="panel-body">
+        <div class="alert alert-warning" ng-if="!content.addresses.length" style="padding: 8px 12px;">
+            <i class="fa fa-exclamation-triangle"></i>
+            No IP address record for <b>{{content.ip}}</b> in NetBox. The address is either unmanaged or was mistyped.
+        </div>
+
+        <div ng-repeat="a in content.addresses" class="panel panel-default" style="margin-bottom: 10px;">
+            <div class="panel-heading">
+                <strong>{{a.address}}</strong>
+                <span class="label label-success" ng-if="a.status">{{a.status}}</span>
+                <span class="label label-default" ng-if="a.role">{{a.role}}</span>
+                <span class="label label-default" ng-if="a.tenant">{{a.tenant}}</span>
+                <span class="pull-right text-muted" ng-if="a.dns_name">{{a.dns_name}}</span>
+            </div>
+            <div class="panel-body">
+                <dl class="dl-horizontal" style="margin-bottom: 0;">
+                    <dt ng-if="a.device">Assigned to</dt>
+                    <dd ng-if="a.device">{{a.device}}<span ng-if="a.interface"> &mdash; {{a.interface}}</span></dd>
+                    <dt ng-if="a.vrf">VRF</dt>
+                    <dd ng-if="a.vrf">{{a.vrf}}</dd>
+                    <dt ng-if="a.description">Description</dt>
+                    <dd ng-if="a.description">{{a.description}}</dd>
+                </dl>
+            </div>
+        </div>
+
+        <h5 ng-if="content.prefixes.length" style="margin-top: 14px;">Containing prefixes</h5>
+        <table class="table table-condensed" ng-if="content.prefixes.length">
+            <thead>
+                <tr><th>Prefix</th><th>Site</th><th>VLAN</th><th>Role</th><th>Tenant</th></tr>
+            </thead>
+            <tbody>
+                <tr ng-repeat="p in content.prefixes">
+                    <td>{{p.prefix}} <span class="label label-success" ng-if="p.status">{{p.status}}</span></td>
+                    <td>{{p.site || '-'}}</td>
+                    <td>{{p.vlan ? p.vlan + (p.vlan_id ? ' (' + p.vlan_id + ')' : '') : '-'}}</td>
+                    <td>{{p.role || '-'}}</td>
+                    <td>{{p.tenant || '-'}}</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <p class="text-muted" style="margin-top: 10px;">
+            The records come from the configured NetBox instance and describe what is documented, not what is live on the network.
+        </p>
+    </div>
+</div>
