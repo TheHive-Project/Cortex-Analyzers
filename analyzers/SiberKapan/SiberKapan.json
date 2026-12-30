@@ -1,0 +1,49 @@
+{
+    "name": "SiberKapan",
+    "version": "1.0",
+    "author": "Oktay Alver",
+    "url": "https://github.com/TheHive-Project/Cortex-Analyzers",
+    "license": "AGPL-V3",
+    "description": "Look up an IP address, a domain, an FQDN or a URL in SiberKapan threat intelligence (honeypot and sensor IP reputation, phishing and malware domains). No API key required.",
+    "dataTypeList": [
+        "ip",
+        "domain",
+        "fqdn",
+        "url"
+    ],
+    "command": "SiberKapan/siberkapan.py",
+    "baseConfig": "SiberKapan",
+    "config": {
+        "service": "lookup"
+    },
+    "configurationItems": [
+        {
+            "name": "base_url",
+            "description": "Base URL of the SiberKapan API (no trailing slash)",
+            "type": "string",
+            "multi": false,
+            "required": false,
+            "defaultValue": "https://siberkapan.org"
+        },
+        {
+            "name": "timeout",
+            "description": "HTTP timeout in seconds",
+            "type": "number",
+            "multi": false,
+            "required": false,
+            "defaultValue": 15
+        },
+        {
+            "name": "malicious_score",
+            "description": "IP threat score (0-100) from which the IP is reported as malicious. Lower scores are reported as suspicious.",
+            "type": "number",
+            "multi": false,
+            "required": false,
+            "defaultValue": 75
+        }
+    ],
+    "registration_required": false,
+    "subscription_required": false,
+    "free_subscription": true,
+    "service_homepage": "https://siberkapan.org"
+}
