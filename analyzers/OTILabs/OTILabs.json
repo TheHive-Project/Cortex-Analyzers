@@ -1,0 +1,28 @@
+{
+  "name": "OTILabs",
+  "version": "1.0",
+  "author": "OTI Labs",
+  "url": "https://github.com/TheHive-Project/Cortex-Analyzers",
+  "license": "AGPL-V3",
+  "description": "Look up a domain with OTI Labs: registration date and registrar, DNS records with their networks, the live TLS certificate, subdomains, SPF, DMARC and DKIM.",
+  "dataTypeList": ["domain", "fqdn"],
+  "baseConfig": "OTILabs",
+  "command": "OTILabs/otilabs.py",
+  "configurationItems": [
+    {
+      "name": "key",
+      "description": "OTI Labs API key. A free one gives 1,000 lookups a month: https://oti-labs.com/free-api-key",
+      "type": "string",
+      "multi": false,
+      "required": true
+    }
+  ],
+  "registration_required": true,
+  "subscription_required": false,
+  "free_subscription": true,
+  "service_homepage": "https://oti-labs.com",
+  "service_logo": {
+    "path": "assets/otilabs-logo.png",
+    "caption": "logo"
+  }
+}

@@ -1,0 +1,90 @@
+<!-- Success -->
+<div class="panel panel-info" ng-if="success">
+    <div class="panel-heading">
+        OTI Labs report for <strong>{{(artifact.data || artifact.attachment.name) | fang}}</strong>
+    </div>
+    <div class="panel-body">
+        <p ng-if="content.note" class="text-muted">{{content.note}}</p>
+
+        <h4>Registration</h4>
+        <p ng-if="content.whois.error" class="text-muted">{{content.whois.error}}</p>
+        <table class="table table-hover" ng-if="!content.whois.error">
+            <tr ng-if="content.whois.registered_domain"><th>Domain</th><td>{{content.whois.registered_domain | fang}}</td></tr>
+            <tr ng-if="content.whois.registrar"><th>Registrar</th><td>{{content.whois.registrar}}</td></tr>
+            <tr ng-if="content.whois.created">
+                <th>Created</th>
+                <td>{{content.whois.created}} <span ng-if="content.age_days !== null" class="label" ng-class="content.age_days < 30 ? 'label-warning' : 'label-info'">{{content.age_days}} days ago</span></td>
+            </tr>
+            <tr ng-if="content.whois.updated"><th>Updated</th><td>{{content.whois.updated}}</td></tr>
+            <tr ng-if="content.whois.expires"><th>Expires</th><td>{{content.whois.expires}}</td></tr>
+            <tr ng-if="content.whois.status.length"><th>Status</th><td>{{content.whois.status.join(', ')}}</td></tr>
+            <tr ng-if="content.whois.nameservers.length"><th>Nameservers</th><td>{{content.whois.nameservers.join(', ')}}</td></tr>
+        </table>
+
+        <div ng-if="content.registered !== false">
+            <h4>DNS</h4>
+            <table class="table table-hover">
+                <tr ng-repeat="type in ['A', 'AAAA', 'MX', 'NS', 'TXT', 'CAA', 'SOA']" ng-if="content.dns[type].length">
+                    <th>{{type}}</th>
+                    <td>
+                        <div class="wrap" ng-repeat="record in content.dns[type] track by $index">
+                            {{record}}
+                            <span class="text-muted" ng-if="content.dns.networks[record]">AS{{content.dns.networks[record].asn}} {{content.dns.networks[record].network}}</span>
+                        </div>
+                    </td>
+                </tr>
+            </table>
+
+            <h4>TLS certificate</h4>
+            <p ng-if="content.ssl.error" class="text-muted">{{content.ssl.error}}</p>
+            <table class="table table-hover" ng-if="!content.ssl.error">
+                <tr><th>Subject</th><td class="wrap">{{content.ssl.subject}}</td></tr>
+                <tr><th>Issuer</th><td class="wrap">{{content.ssl.issuer}}</td></tr>
+                <tr><th>Valid</th><td>{{content.ssl.valid_from}} to {{content.ssl.valid_to}} ({{content.ssl.days_until_expiry}} days left)</td></tr>
+                <tr ng-if="content.ssl.sans.length"><th>Names</th><td class="wrap">{{content.ssl.sans.join(', ')}}</td></tr>
+            </table>
+
+            <h4>Email authentication</h4>
+            <table class="table table-hover">
+                <tr><th>SPF</th><td class="wrap">{{content.email_security.spf.records.join(' ') || 'None'}}</td></tr>
+                <tr>
+                    <th>DMARC</th>
+                    <td class="wrap">
+                        {{content.email_security.dmarc.records.join(' ') || content.email_security.dmarc.policy || 'None'}}
+                        <span class="text-muted" ng-if="content.email_security.dmarc.inherited_from">(inherited from {{content.email_security.dmarc.inherited_from}})</span>
+                    </td>
+                </tr>
+                <tr><th>DKIM selectors</th><td>{{content.email_security.dkim.found.join(', ') || 'None of the common selectors'}}</td></tr>
+            </table>
+
+            <h4>Subdomains ({{content.subdomains.count || 0}})</h4>
+            <table class="table table-hover" ng-if="content.subdomains.live.length">
+                <tr><th>Resolves now</th><th>Address</th><th>Network</th></tr>
+                <tr ng-repeat="host in content.subdomains.live | limitTo: 100">
+                    <td>{{host.host | fang}}</td>
+                    <td>{{host.ip || host.cname}}</td>
+                    <td>{{host.network}}</td>
+                </tr>
+            </table>
+            <p class="wrap" ng-if="!content.subdomains.live.length">
+                <span ng-repeat="name in content.subdomains.subdomains | limitTo: 100">{{name | fang}}<span ng-if="!$last">, </span></span>
+            </p>
+            <p class="text-muted" ng-if="content.subdomains.count > 100">The first 100 are shown. The raw report has up to 2,000.</p>
+        </div>
+
+        <p><a href="{{content.report_url}}" target="_blank" rel="noopener noreferrer">Open this report on oti-labs.com</a></p>
+    </div>
+</div>
+
+<!-- General error -->
+<div class="panel panel-danger" ng-if="!success">
+    <div class="panel-heading">
+        <strong>{{ (artifact.data || artifact.attachment.name) | fang }}</strong>
+    </div>
+    <div class="panel-body">
+        <dl class="dl-horizontal" ng-if="content.errorMessage">
+            <dt><i class="fa fa-warning"></i> OTILabs:</dt>
+            <dd class="wrap">{{ content.errorMessage }}</dd>
+        </dl>
+    </div>
+</div>
