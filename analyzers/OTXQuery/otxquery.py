@@ -178,7 +178,7 @@ class OTXQueryAnalyzer(Analyzer):
         pulses = raw.get("pulses", 0)
         malicious_count = 0
 
-        if "combined_score" in raw:
+        if raw.get("combined_score") is not None:
             combined_score = raw['combined_score']
             if (combined_score < 3):
                 level = "safe"
