@@ -98,7 +98,7 @@ class MSDefenderForEndpoint(Responder):
         )
 
         def get_machine_id(id):
-            time = datetime.datetime.now() - datetime.timedelta(minutes=60)
+            time = datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(minutes=60)
             time = time.strftime("%Y-%m-%dT%H:%M:%SZ")
 
             if self.observable_type == "ip":
@@ -118,11 +118,7 @@ class MSDefenderForEndpoint(Responder):
             try:
                 response = self.session.get(url=url, timeout=30)
                 if response.status_code == 200:
-                    json_response = response.json()
-                    if len(response.content) > 100:
-                        return json_response["value"][0]["id"]
-                    else:
-                        self.error("Can't get hostname from Microsoft API")
+                    machines = response.json().get("value") or []
                 else:
                     self.error(
                         "Can't get machine from Microsoft API "
@@ -130,6 +126,27 @@ class MSDefenderForEndpoint(Responder):
                     )
             except requests.exceptions.RequestException as e:
                 self.error(str(e))
+
+            if not machines:
+                self.error(
+                    "No machine matches '{}'; nothing was done.".format(id)
+                )
+            if len(machines) > 1:
+                # A reinstalled machine gets a new entry and leaves its old one inactive
+                machines = [
+                    m for m in machines if m.get("healthStatus") != "Inactive"
+                ] or machines
+            if len(machines) > 1:
+                self.error(
+                    "{} machines match '{}' ({}). Nothing was done. Start the action "
+                    "from the Microsoft Defender portal on the right machine.".format(
+                        len(machines), id, ", ".join(
+                            "{} {}".format(m.get("computerDnsName"), m.get("id"))
+                            for m in machines[:10]
+                        )
+                    )
+                )
+            return machines[0]["id"]
 
         def isolate_machine(machineId):
             '''

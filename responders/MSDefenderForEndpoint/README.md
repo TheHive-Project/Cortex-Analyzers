@@ -18,6 +18,8 @@
 
 **NOTE: Microsft API for finding machines via IP-addresses is little bit limited "Find Machines seen with the requested internal IP in the time range of 15 minutes prior and after a given timestamp.", because of this "hostname" is preferable observable type"**
 
+The machine actions stop with an error when several machines match the observable, for example the same internal IP in two networks. The old, inactive entry of a reinstalled machine is ignored.
+
 Responder needs one of the following licenses:
 
 * Windows 10 Enterprise E5
