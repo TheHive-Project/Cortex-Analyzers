@@ -2,6 +2,7 @@
 from cortexutils.responder import Responder
 import json
 import grpc
+import ipaddress
 import re
 import os
 import time
@@ -55,14 +56,28 @@ class Velociraptor(Responder):
                              creds, options) as channel:
         stub = api_pb2_grpc.APIStub(channel)
 
+        # The observable goes into the query text: accept only an address or a host name
         if self.observable_type == "ip":
-            client_query = "select client_id from clients() where last_ip =~ '"+ self.observable  + "'"    
+            try:
+                address = ipaddress.ip_address(str(self.observable).strip())
+            except ValueError:
+                self.error("'{}' is not an IP address; nothing was done.".format(self.observable))
+            # Match the whole address, with or without a port or brackets around it
+            if address.version == 4:
+                edge = "[^0-9.]"
+            else:
+                edge = "[^0-9a-fA-F:.]"
+            pattern = "(^|" + edge + ")" + str(address).replace(".", "[.]") + "(" + edge + "|$)"
+            client_query = "select client_id from clients() where last_ip =~ '" + pattern + "'"
         elif re.search(r'fqdn|other', self.observable_type):
-            client_query = "select client_id from clients(search='host:" + self.observable + "')"
+            hostname = str(self.observable).strip()
+            if not re.fullmatch(r"[A-Za-z0-9]([A-Za-z0-9._-]{0,253}[A-Za-z0-9])?", hostname):
+                self.error("'{}' is not a plain host name; nothing was done.".format(self.observable))
+            client_query = "select client_id from clients(search='host:" + hostname + "')"
         else:
             self.report({'message': "Not a valid data type!" })
             return
-      
+
         # Query to get client ID
         client_request = api_pb2.VQLCollectorArgs(
             # Setting static max_wait here, because it should not take as long as other queries
@@ -72,15 +87,29 @@ class Velociraptor(Responder):
                 VQL=client_query,
             )])
 
+        client_ids = []
         for client_response in stub.Query(client_request):
+          if not client_response.Response:
+            continue
           try:
             client_results = json.loads(client_response.Response)
-            global client_id
-            client_id = client_results[0]['client_id']
-          except:
-              self.report({'message': 'Could not find a suitable client.'})
-              pass
-       
+          except ValueError:
+            continue
+          for row in client_results:
+            found = row.get('client_id') if isinstance(row, dict) else None
+            if found and found not in client_ids:
+              client_ids.append(found)
+
+        if not client_ids:
+            self.error("No Velociraptor client matches '{}'; nothing was done.".format(self.observable))
+        if len(client_ids) > 1:
+            self.error("{} Velociraptor clients match '{}' ({}). Nothing was done. Start the collection from the Velociraptor console on the right client.".format(
+                len(client_ids), self.observable, ", ".join(client_ids[:10])))
+        global client_id
+        client_id = client_ids[0]
+        if not re.fullmatch(r"[A-Za-z0-9._-]+", str(client_id)):
+            self.error("Unexpected client id returned by Velociraptor; nothing was done.")
+
         # Free-form query
         freeform_query = self.query  
          
