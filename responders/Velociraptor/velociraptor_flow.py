@@ -87,15 +87,29 @@ class Velociraptor(Responder):
                 VQL=client_query,
             )])
 
+        client_ids = []
         for client_response in stub.Query(client_request):
+          if not client_response.Response:
+            continue
           try:
             client_results = json.loads(client_response.Response)
-            global client_id
-            client_id = client_results[0]['client_id']
-          except:
-              self.report({'message': 'Could not find a suitable client.'})
-              pass
-       
+          except ValueError:
+            continue
+          for row in client_results:
+            found = row.get('client_id') if isinstance(row, dict) else None
+            if found and found not in client_ids:
+              client_ids.append(found)
+
+        if not client_ids:
+            self.error("No Velociraptor client matches '{}'; nothing was done.".format(self.observable))
+        if len(client_ids) > 1:
+            self.error("{} Velociraptor clients match '{}' ({}). Nothing was done. Start the collection from the Velociraptor console on the right client.".format(
+                len(client_ids), self.observable, ", ".join(client_ids[:10])))
+        global client_id
+        client_id = client_ids[0]
+        if not re.fullmatch(r"[A-Za-z0-9._-]+", str(client_id)):
+            self.error("Unexpected client id returned by Velociraptor; nothing was done.")
+
         # Free-form query
         freeform_query = self.query  
          
