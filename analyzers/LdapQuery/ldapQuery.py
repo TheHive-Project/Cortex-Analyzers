@@ -45,10 +45,14 @@ class LdapQuery(Analyzer):
         self.attributes_to_custom_fields, self.attributes_to_custom_fields_prefix = self.get_attribute_mapping("config.attributes_to_custom_fields")
 
         tls_seclevel = self.get_param("config.LDAP_tls_seclevel", None)
+        verify_ssl = self.get_param("config.verify_ssl", True)
+        cert_path = self.get_param("config.cert_path", None)
 
         # Establish LDAP server connexion
         try:
-            tls_kwargs = {"validate": ssl.CERT_NONE}
+            tls_kwargs = {"validate": ssl.CERT_REQUIRED if verify_ssl else ssl.CERT_NONE}
+            if verify_ssl and cert_path:
+                tls_kwargs["ca_certs_file"] = cert_path
             if tls_seclevel:
                 # allows handshakes with older LDAP/AD certs OpenSSL 3.x rejects by default
                 tls_kwargs["ciphers"] = "DEFAULT@SECLEVEL={}".format(tls_seclevel)

@@ -11,6 +11,11 @@ class Suspicious_Verdict(Responder):
 
         self.suspicious_url = self.get_param("config.suspicious_url", "http://localhost:9020")
         self.suspicious_token = self.get_param("config.suspicious_token", "Missing Suspicious API Key")
+        # requests checks the server against the CA file of cert_path when one is set
+        self.verify = self.get_param("config.verify_ssl", True)
+        cert_path = self.get_param("config.cert_path", None)
+        if self.verify and cert_path:
+            self.verify = cert_path
 
         self.thehive_id = self.get_param("data.id")
         self.thehive_tags = self.get_param("data.tags", [])
@@ -72,7 +77,7 @@ class Suspicious_Verdict(Responder):
                 url,
                 headers=headers,
                 json=payload,
-                verify=False
+                verify=self.verify
             )
 
             if response.status_code == 200:
