@@ -176,6 +176,11 @@ class ElasticsearchAnalyzer(Analyzer):
             elif not isinstance(self.passwords, list):
                 self.passwords = [self.passwords]
 
+            info = {}
+            #hits of all endpoints
+            hits = []
+            total = 'eq'
+
             for endpoint,key,user,password in zip_longest(self.endpoints,self.keys,self.users,self.passwords, fillvalue=None):
                 hosts = [endpoint] if isinstance(endpoint, str) else endpoint
                 es_dict = dict(
@@ -204,9 +209,6 @@ class ElasticsearchAnalyzer(Analyzer):
                 # ES client (ensure connections get closed)
                 with Elasticsearch(**es_dict) as es:
 
-                    info = {}
-                    hits = []
-                    total = 'eq'
                     #url that links to kibana dashboard
                     info['query'] = ""
                     #query string to show kql search
@@ -227,8 +229,9 @@ class ElasticsearchAnalyzer(Analyzer):
                         self.fields = list(filter( lambda s: s not in DOMAIN, self.fields))
                     if self.data_type not in ['url', 'fqdn']:
                         self.fields = list(filter( lambda s: s not in URL, self.fields))
+                    #the fields of a hash, a file name or a subject in an email are handled by their own data type
                     if self.data_type != 'mail':
-                        self.fields = list(filter( lambda s: not ("mail" in s) and (s not in MAIL), self.fields))
+                        self.fields = list(filter( lambda s: s in HASH+FILENAME+MAIL_SUBJECT or (not ("mail" in s) and (s not in MAIL)), self.fields))
                     if self.data_type != 'mail-subject':
                         self.fields = list(filter( lambda s: s not in MAIL_SUBJECT, self.fields))
                     if self.data_type != 'filename':
@@ -379,37 +382,37 @@ class ElasticsearchAnalyzer(Analyzer):
                             timestamp,time,destination_ip,destination_port,source_ip,source_port,source_user_name,\
                                 url_domain,url_path,url_full,rule_category,dns_question_name,dns_resolvedip))
 
-                    #setup users and devices
-                    info["uniqueusers"] = []
-                    info["uniquedevices"] = []
-                    for item in hits:
-                        for (fields, uniq,) in (
-                                    (("user_name", "source_user_name"), "uniqueusers"),
-                                    (("host_name",), "uniquedevices")):
-                            for field in fields:
-                                if getattr(item, field) is not None:
-                                    value = getattr(item, field)
-                                    if isinstance(value, (list, tuple)):
-                                        info[uniq].extend([v for v in value if v])
-                                    elif isinstance(value, (str,)) and value:
-                                        info[uniq].append(value)
-                    info["uniqueusers"] = list(set(info["uniqueusers"]))
-                    info["userhitcount"] = len(info["uniqueusers"])
-                    info["uniquedevices"] = list(set(info["uniquedevices"]))
-                    info["devicehitcount"] = len(info["uniquedevices"])
+            #setup users and devices
+            info["uniqueusers"] = []
+            info["uniquedevices"] = []
+            for item in hits:
+                for (fields, uniq,) in (
+                            (("user_name", "source_user_name"), "uniqueusers"),
+                            (("host_name",), "uniquedevices")):
+                    for field in fields:
+                        if getattr(item, field) is not None:
+                            value = getattr(item, field)
+                            if isinstance(value, (list, tuple)):
+                                info[uniq].extend([v for v in value if v])
+                            elif isinstance(value, (str,)) and value:
+                                info[uniq].append(value)
+            info["uniqueusers"] = list(set(info["uniqueusers"]))
+            info["userhitcount"] = len(info["uniqueusers"])
+            info["uniquedevices"] = list(set(info["uniquedevices"]))
+            info["devicehitcount"] = len(info["uniquedevices"])
 
-                    #observable that was searched on
-                    info['data'] = self.data
-                    info['dashboard'] = self.dashboard
-                    info['hitcount'] = len(hits)
+            #observable that was searched on
+            info['data'] = self.data
+            info['dashboard'] = self.dashboard
+            info['hitcount'] = len(hits)
 
-                    #sort the hits based on timestamp
-                    hits.sort(key=operator.attrgetter('timestamp'), reverse=True)
-                    hits = [ob.__dict__ for ob in hits]
+            #sort the hits based on timestamp
+            hits.sort(key=operator.attrgetter('timestamp'), reverse=True)
+            hits = [ob.__dict__ for ob in hits]
 
-                    self.report({'hits' : hits,
-                                 'info' : info,
-                                 'total': total})
+            self.report({'hits' : hits,
+                         'info' : info,
+                         'total': total})
 
         except Exception as e:
             self.unexpectedError(e)
