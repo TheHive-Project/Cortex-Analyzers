@@ -6,7 +6,7 @@
   "license": "AGPL-V3",
   "description": "Use Cluster25's CTI API to investigate an observable.",
   "dataTypeList": ["domain", "file", "hash", "ip", "mail", "url"],
-  "command": "c25-cortex-analyzer/c25_cortex_analyzer.py",
+  "command": "Cluster25/c25_cortex_analyzer.py",
   "baseConfig": "c25-cortex-analyzer",
   "config": {
       "check_tlp": false,

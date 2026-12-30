@@ -7,7 +7,7 @@
   "description": "Check IP addresses against the FireHOL blocklists",
   "dataTypeList": ["ip"],
   "baseConfig": "FireHOLBlocklists",
-  "command": "FireHOLBlocklists/firehol_blocklists.py",
+  "command": "FireHOL/firehol_blocklists.py",
   "configurationItems": [
     {
       "name": "blocklistpath",
