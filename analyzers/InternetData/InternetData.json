@@ -1,0 +1,28 @@
+{
+  "name": "InternetData",
+  "version": "1.0",
+  "author": "InternetData",
+  "url": "https://github.com/TheHive-Project/Cortex-Analyzers",
+  "license": "AGPL-V3",
+  "description": "Look up an IP address, a domain or an AS with InternetData: the country, the network and AS, and the Tor and privacy relay flags, plus the VPN, proxy and hosting flags with a paid key.",
+  "dataTypeList": ["ip", "domain", "autonomous-system"],
+  "baseConfig": "InternetData",
+  "command": "InternetData/internetdata.py",
+  "configurationItems": [
+    {
+      "name": "key",
+      "description": "Optional InternetData API key: a free one answers the basics on its organization's quota, and a paid one adds the VPN, proxy, hosting and CDN flags, the city, the company and the abuse contact",
+      "type": "string",
+      "multi": false,
+      "required": false
+    }
+  ],
+  "registration_required": false,
+  "subscription_required": false,
+  "free_subscription": true,
+  "service_homepage": "https://internetdata.io/?utm_source=github&utm_medium=referral&utm_campaign=integration-cortex-analyzers",
+  "service_logo": {
+    "path": "assets/internetdata-logo.png",
+    "caption": "logo"
+  }
+}
