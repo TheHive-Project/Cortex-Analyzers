@@ -1,0 +1,23 @@
+{
+  "name": "IP2Location",
+  "version": "1.0",
+  "author": "Haroon Arshad",
+  "url": "https://github.com/HaroonArshad-53/Cortex-Analyzers",
+  "license": "AGPL-V3",
+  "description": "Check an IP address using ip2location.io (geolocation, ISP, VPN/Tor/proxy flags). The API key is optional; keyless lookups are rate limited by the service.",
+  "dataTypeList": ["ip"],
+  "baseConfig": "IP2Location",
+  "command": "IP2Location/ip2location_analyzer.py",
+  "configurationItems": [
+    {
+      "name": "key",
+      "description": "API key for ip2location.io (optional - keyless lookups are limited to 1000 queries/day)",
+      "type": "string",
+      "multi": false,
+      "required": false
+    }
+  ],
+  "registration_required": false,
+  "subscription_required": false,
+  "service_homepage": "https://www.ip2location.io"
+}

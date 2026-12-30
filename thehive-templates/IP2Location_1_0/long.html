@@ -1,0 +1,37 @@
+<!-- Success -->
+<div class="panel panel-info" ng-if="success">
+    <div class="panel-heading">
+        IP2Location lookup of <strong>{{(artifact.data || artifact.attachment.name) | fang}}</strong>
+    </div>
+    <div class="panel-body">
+        <table class="table table-hover">
+            <tr><th>IP</th><td>{{content.ip}}</td></tr>
+            <tr><th>Country</th><td>{{content.country_name}} ({{content.country_code}})</td></tr>
+            <tr><th>Region</th><td>{{content.region_name}}</td></tr>
+            <tr><th>City</td><td>{{content.city_name}}</td></tr>
+            <tr><th>ZIP</th><td>{{content.zip_code}}</td></tr>
+            <tr><th>Latitude</th><td>{{content.latitude}}</td></tr>
+            <tr><th>Longitude</th><td>{{content.longitude}}</td></tr>
+            <tr><th>Timezone</th><td>{{content.time_zone}}</td></tr>
+            <tr><th>ISP</th><td>{{content.isp}}</td></tr>
+            <tr><th>AS</th><td>{{content.asn}} {{content.as}}</td></tr>
+            <tr ng-if="content.domain"><th>Domain</th><td>{{content.domain}}</td></tr>
+            <tr ng-if="content.usage_type"><th>Usage type</th><td>{{content.usage_type}}</td></tr>
+            <tr><th>Proxy</th><td>{{content.is_proxy}}</td></tr>
+            <tr ng-if="content.proxy_type"><th>Proxy type</th><td>{{content.proxy_type}}</td></tr>
+        </table>
+    </div>
+</div>
+
+<!-- General error -->
+<div class="panel panel-danger" ng-if="!success">
+    <div class="panel-heading">
+        <strong>{{ (artifact.data || artifact.attachment.name) | fang }}</strong>
+    </div>
+    <div class="panel-body">
+        <dl class="dl-horizontal" ng-if="content.errorMessage">
+            <dt><i class="fa fa-warning"></i> IP2Location:</dt>
+            <dd class="wrap">{{ content.errorMessage }}</dd>
+        </dl>
+    </div>
+</div>
