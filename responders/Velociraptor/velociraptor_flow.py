@@ -2,6 +2,7 @@
 from cortexutils.responder import Responder
 import json
 import grpc
+import ipaddress
 import re
 import os
 import time
@@ -55,14 +56,28 @@ class Velociraptor(Responder):
                              creds, options) as channel:
         stub = api_pb2_grpc.APIStub(channel)
 
+        # The observable goes into the query text: accept only an address or a host name
         if self.observable_type == "ip":
-            client_query = "select client_id from clients() where last_ip =~ '"+ self.observable  + "'"    
+            try:
+                address = ipaddress.ip_address(str(self.observable).strip())
+            except ValueError:
+                self.error("'{}' is not an IP address; nothing was done.".format(self.observable))
+            # Match the whole address, with or without a port or brackets around it
+            if address.version == 4:
+                edge = "[^0-9.]"
+            else:
+                edge = "[^0-9a-fA-F:.]"
+            pattern = "(^|" + edge + ")" + str(address).replace(".", "[.]") + "(" + edge + "|$)"
+            client_query = "select client_id from clients() where last_ip =~ '" + pattern + "'"
         elif re.search(r'fqdn|other', self.observable_type):
-            client_query = "select client_id from clients(search='host:" + self.observable + "')"
+            hostname = str(self.observable).strip()
+            if not re.fullmatch(r"[A-Za-z0-9]([A-Za-z0-9._-]{0,253}[A-Za-z0-9])?", hostname):
+                self.error("'{}' is not a plain host name; nothing was done.".format(self.observable))
+            client_query = "select client_id from clients(search='host:" + hostname + "')"
         else:
             self.report({'message': "Not a valid data type!" })
             return
-      
+
         # Query to get client ID
         client_request = api_pb2.VQLCollectorArgs(
             # Setting static max_wait here, because it should not take as long as other queries
