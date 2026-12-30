@@ -42,6 +42,8 @@ It is important for each organization to have its own user with the API!
 
 4.6 TheHive_API_key - API key to connect to TheHive system  
 Note: the specified safety rules must be created in PaloAltoNGFW, and also placed in the order of their application.  
+When a responder runs on a case or an alert, it needs exactly one observable of its type there. With several of them it stops and nothing is changed on the firewall, so run it on the right observable.
+
 Types of data used to work in TheHive system:
 1. Network address - 'ip'
 2. FQDN - 'hostname'
