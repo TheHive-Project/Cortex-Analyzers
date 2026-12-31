@@ -1,0 +1,39 @@
+{
+  "name": "Automatio_Page",
+  "version": "1.0",
+  "author": "Automatio",
+  "url": "https://github.com/TheHive-Project/Cortex-Analyzers",
+  "license": "AGPL-V3",
+  "description": "Open a page on Automatio's servers instead of the analyst's computer and return its title, its text and a screenshot.",
+  "dataTypeList": [
+    "url",
+    "domain",
+    "fqdn"
+  ],
+  "baseConfig": "Automatio",
+  "config": {
+    "check_tlp": true,
+    "max_tlp": 2,
+    "check_pap": true,
+    "max_pap": 1,
+    "service": "page"
+  },
+  "command": "Automatio/automatio.py",
+  "configurationItems": [
+    {
+      "name": "key",
+      "description": "Automatio API key with the tools web_search, web_read_url and web_screenshot allowed",
+      "type": "string",
+      "multi": false,
+      "required": true
+    }
+  ],
+  "registration_required": true,
+  "subscription_required": false,
+  "free_subscription": true,
+  "service_homepage": "https://automatio.ai",
+  "service_logo": {
+    "path": "assets/automatio-logo.png",
+    "caption": "logo"
+  }
+}

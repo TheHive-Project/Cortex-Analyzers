@@ -1,0 +1,47 @@
+<!-- Success -->
+<div class="panel panel-info" ng-if="success">
+    <div class="panel-heading">
+        Automatio page report for <strong>{{artifact.data | fang}}</strong>
+    </div>
+    <div class="panel-body">
+        <p ng-repeat="problem in content.problems" class="text-warning wrap">
+            <i class="fa fa-warning"></i> {{problem}}
+        </p>
+        <dl class="dl-horizontal">
+            <dt>Address</dt>
+            <dd class="wrap">{{(content.url || content.requested_url) | fang}}</dd>
+            <dt ng-if="content.title">Title</dt>
+            <dd class="wrap" ng-if="content.title">{{content.title}}</dd>
+            <dt ng-if="content.screenshot">Screenshot</dt>
+            <dd class="wrap" ng-if="content.screenshot">
+                <a ng-href="{{content.screenshot}}" target="_blank" rel="noopener noreferrer">Open the picture</a>
+                <span ng-if="content.screenshot_expires">(kept until {{content.screenshot_expires | limitTo: 10}})</span>
+            </dd>
+        </dl>
+        <img ng-if="content.screenshot" ng-src="{{content.screenshot}}" class="img-responsive img-thumbnail" alt="Screenshot of the page">
+        <div ng-if="content.outside_links.length">
+            <h4>Links to other sites</h4>
+            <ul>
+                <li ng-repeat="link in content.outside_links" class="wrap">{{link | fang}}</li>
+            </ul>
+        </div>
+        <div ng-if="content.text">
+            <h4>Text of the page</h4>
+            <p class="text-muted" ng-if="content.text_shortened">Only the first 20,000 characters are kept.</p>
+            <pre class="wrap" style="max-height: 400px; overflow: auto">{{content.text}}</pre>
+        </div>
+    </div>
+</div>
+
+<!-- General error -->
+<div class="panel panel-danger" ng-if="!success">
+    <div class="panel-heading">
+        <strong>{{artifact.data | fang}}</strong>
+    </div>
+    <div class="panel-body">
+        <dl class="dl-horizontal" ng-if="content.errorMessage">
+            <dt><i class="fa fa-warning"></i> Automatio:</dt>
+            <dd class="wrap">{{content.errorMessage}}</dd>
+        </dl>
+    </div>
+</div>

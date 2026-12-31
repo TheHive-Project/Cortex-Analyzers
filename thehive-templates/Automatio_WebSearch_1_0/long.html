@@ -1,0 +1,37 @@
+<!-- Success -->
+<div class="panel panel-info" ng-if="success">
+    <div class="panel-heading">
+        Automatio web search for <strong>{{artifact.data | fang}}</strong>
+    </div>
+    <div class="panel-body">
+        <p ng-if="!content.results.length">No page was found that mentions this indicator.</p>
+        <table class="table table-hover" ng-if="content.results.length">
+            <tr>
+                <th>Page</th>
+                <th>Preview</th>
+                <th>Date</th>
+            </tr>
+            <tr ng-repeat="result in content.results">
+                <td class="wrap">
+                    <strong>{{result.title}}</strong><br>
+                    <span class="text-muted">{{result.url | fang}}</span>
+                </td>
+                <td class="wrap">{{result.description}}</td>
+                <td>{{result.date}}</td>
+            </tr>
+        </table>
+    </div>
+</div>
+
+<!-- General error -->
+<div class="panel panel-danger" ng-if="!success">
+    <div class="panel-heading">
+        <strong>{{artifact.data | fang}}</strong>
+    </div>
+    <div class="panel-body">
+        <dl class="dl-horizontal" ng-if="content.errorMessage">
+            <dt><i class="fa fa-warning"></i> Automatio:</dt>
+            <dd class="wrap">{{content.errorMessage}}</dd>
+        </dl>
+    </div>
+</div>

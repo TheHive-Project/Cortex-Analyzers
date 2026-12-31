@@ -1,0 +1,44 @@
+{
+  "name": "Automatio_WebSearch",
+  "version": "1.0",
+  "author": "Automatio",
+  "url": "https://github.com/TheHive-Project/Cortex-Analyzers",
+  "license": "AGPL-V3",
+  "description": "Search the web for the exact indicator with Automatio and return the pages that mention it.",
+  "dataTypeList": [
+    "ip",
+    "domain",
+    "fqdn",
+    "url",
+    "hash",
+    "mail",
+    "filename",
+    "other"
+  ],
+  "baseConfig": "Automatio",
+  "config": {
+    "check_tlp": true,
+    "max_tlp": 2,
+    "check_pap": true,
+    "max_pap": 2,
+    "service": "search"
+  },
+  "command": "Automatio/automatio.py",
+  "configurationItems": [
+    {
+      "name": "key",
+      "description": "Automatio API key with the tools web_search, web_read_url and web_screenshot allowed",
+      "type": "string",
+      "multi": false,
+      "required": true
+    }
+  ],
+  "registration_required": true,
+  "subscription_required": false,
+  "free_subscription": true,
+  "service_homepage": "https://automatio.ai",
+  "service_logo": {
+    "path": "assets/automatio-logo.png",
+    "caption": "logo"
+  }
+}
