@@ -4,6 +4,7 @@ from cortexutils.responder import Responder
 import requests
 from falconpy import OAuth2, IOC
 from datetime import datetime, timedelta
+from ipaddress import ip_address
 import re
 from urllib.parse import urlparse
 
@@ -118,11 +119,17 @@ class CrowdstrikeFalconIOC(Responder):
             else:
                 self.error(f"An error occurred: {str(status_code)} -- {response.get('body', 'No additional error information available')}")
         elif self.service == "removeIOC":
-            # The value of the IOC to search for
-            ioc_value = self.get_param("data.data", None)
-            
-            filter = f"_all:~'{ioc_value}'"
+            # A URL is added as its domain, so it is also removed as its domain
+            observable_value = self.get_param("data.data", None, "Can't get the observable")
+            ioc_type, ioc_value = self.identify_and_extract(observable_value) or (None, None)
+            if not ioc_type:
+                self.error(f"{observable_value} is not a hash, an IP address, a domain or a URL")
 
+            # The value filter is exact and case-sensitive. Falcon stores hashes and IPv6 addresses in lower case
+            if ioc_type == "ipv6":
+                ioc_value = ip_address(ioc_value).compressed
+            values = ",".join(f"'{value}'" for value in sorted({ioc_value, ioc_value.lower()}))
+            search_filter = f"type:'{ioc_type}'+value:[{values}]"
 
             # Define the custom headers
             extra_headers = {
@@ -131,28 +138,17 @@ class CrowdstrikeFalconIOC(Responder):
             # Create the IOC service object
             auth = OAuth2(client_id=self.client_id, client_secret=self.client_secret, base_url=self.base_url)
             ioc = IOC(auth_object=auth, ext_headers=extra_headers)
-            # Search for the IOC by value
-            response = ioc.indicator_search(filter=filter,offset=0, limit=200)
-                
-            # Check if the search was successful
-            status_code = response['status_code']
-            if 200 <= status_code < 300:
-                resources = response.get('body', {}).get('resources', [])
-                if resources:
-                    ioc_id = resources[0]
-                    # Delete the IOC using the found ID
-                    delete_response = ioc.indicator_delete(ids=ioc_id)
-                    delete_status_code = delete_response['status_code']
-                    if 200 <= delete_status_code < 300:
-                        message =  f"IOC {ioc_value} deleted successfully. IOC ID : {ioc_id}"
-                    else:
-                        self.error(f"Failed to delete IOC: {delete_response}")
-                else:
-                    self.error(f"IOC {ioc_value} not found. Query filter: {filter}")
-            else:
-               self.error(f"Error searching for IOC: {response}")
-            self.report({"message": message})
 
+            response = ioc.indicator_search(filter=search_filter)
+            if not 200 <= response['status_code'] < 300:
+                self.error(f"Error searching for IOC: {response}")
+            ioc_ids = response['body'].get('resources') or []
+            if not ioc_ids:
+                self.error(f"IOC {ioc_value} not found. Query filter: {search_filter}")
+            delete_response = ioc.indicator_delete(ids=ioc_ids)
+            if not 200 <= delete_response['status_code'] < 300:
+                self.error(f"Failed to delete IOC: {delete_response}")
+            self.report({"message": f"IOC {ioc_value} deleted successfully. IOC ID : {', '.join(ioc_ids)}"})
 
 
 if __name__ == '__main__':
