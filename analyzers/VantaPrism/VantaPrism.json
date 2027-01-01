@@ -1,0 +1,51 @@
+{
+  "name": "VantaPrism",
+  "version": "1.0",
+  "author": "VantaPrism",
+  "url": "https://github.com/TheHive-Project/Cortex-Analyzers",
+  "license": "AGPL-V3",
+  "description": "Check whether an email, username, IP address or domain appears in infostealer logs, using the free VantaPrism API.",
+  "dataTypeList": [
+    "mail",
+    "domain",
+    "fqdn",
+    "ip",
+    "other"
+  ],
+  "baseConfig": "VantaPrism",
+  "command": "VantaPrism/vantaprism.py",
+  "config": {
+    "auto_extract": false,
+    "check_tlp": true,
+    "max_tlp": 2,
+    "check_pap": true,
+    "max_pap": 2
+  },
+  "configurationItems": [
+    {
+      "name": "key",
+      "description": "Optional VantaPrism API key. It raises the rate limit; lookups work without one.",
+      "type": "string",
+      "multi": false,
+      "required": false
+    }
+  ],
+  "registration_required": false,
+  "subscription_required": false,
+  "free_subscription": true,
+  "service_homepage": "https://vantaprism.io",
+  "service_logo": {
+    "path": "assets/vantaprism_logo.png",
+    "caption": "logo"
+  },
+  "screenshots": [
+    {
+      "path": "assets/VantaPrism_machines_report.png",
+      "caption": "VantaPrism: email found on infected machines"
+    },
+    {
+      "path": "assets/VantaPrism_domain_report.png",
+      "caption": "VantaPrism: domain summary"
+    }
+  ]
+}

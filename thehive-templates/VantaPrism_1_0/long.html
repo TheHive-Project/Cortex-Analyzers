@@ -1,0 +1,105 @@
+<div ng-if="success">
+
+    <!-- Email, username, IP: infected machines -->
+    <div class="panel" ng-if="content.view == 'machines'"
+         ng-class="{'panel-warning': content.found, 'panel-default': !content.found}">
+        <div class="panel-heading">
+            VantaPrism: <strong>{{content.observable}}</strong>
+            <span class="pull-right label label-warning" ng-if="content.found">{{content.machines.length}}{{content.more ? '+' : ''}} machine(s)</span>
+        </div>
+        <div class="panel-body">
+            <p class="text-muted" ng-if="content.found">A hit means the account or machine was exposed, not that the observable is malicious.</p>
+            <p class="text-muted" ng-if="!content.found">No infostealer record found. This does not prove that the observable is safe.</p>
+            <p class="text-muted" ng-if="content.more">More machines exist than the ones listed here.</p>
+            <table class="table table-condensed table-striped" ng-if="content.found">
+                <thead>
+                    <tr>
+                        <th>Compromised</th><th>Stealer</th><th>Operating system</th><th>IP</th><th>Country</th>
+                        <th class="text-right">Credentials</th><th>Logins seen</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr ng-repeat="m in content.machines">
+                        <td class="text-nowrap">{{m.date_compromised || '-'}}</td>
+                        <td>{{m.stealer_family || '-'}}</td>
+                        <td>{{m.os || '-'}}</td>
+                        <td>{{m.ip || '-'}}</td>
+                        <td>{{m.country || '-'}}</td>
+                        <td class="text-right">{{m.credentials}}</td>
+                        <td><span class="label label-default" style="margin:2px;display:inline-block;" ng-repeat="l in m.top_logins track by $index">{{l}}</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Domain: totals -->
+    <div class="panel" ng-if="content.view == 'domain'"
+         ng-class="{'panel-info': content.found, 'panel-default': !content.found}">
+        <div class="panel-heading">
+            VantaPrism: <strong>{{content.observable}}</strong>
+            <span class="pull-right label label-info" ng-if="content.found">{{content.totals.machines}} machine(s)</span>
+        </div>
+        <div class="panel-body">
+            <p class="text-muted" ng-if="content.queried_domain != content.observable">Searched as <b>{{content.queried_domain}}</b>, the registered domain.</p>
+            <p class="text-muted" ng-if="!content.found">No infostealer record found. This does not prove that the domain is safe.</p>
+
+            <div class="row" ng-if="content.found">
+                <div class="col-md-6">
+                    <dl class="dl-horizontal">
+                        <dt>Employee machines</dt><dd>{{content.totals.employee_machines}}</dd>
+                        <dt>Last employee</dt><dd>{{content.last_employee_compromised || '-'}}</dd>
+                        <dt>User machines</dt><dd>{{content.totals.user_machines}}</dd>
+                        <dt>Last user</dt><dd>{{content.last_user_compromised || '-'}}</dd>
+                        <dt>Credentials</dt><dd>{{content.totals.credentials}}</dd>
+                    </dl>
+                </div>
+                <div class="col-md-6" ng-if="content.stealer_families.length > 0">
+                    <strong>Top stealer families</strong><br>
+                    <span class="label label-default" style="margin:2px;display:inline-block;" ng-repeat="f in content.stealer_families">{{f.value}} ({{f.machines}})</span>
+                </div>
+            </div>
+
+            <div ng-if="content.employee_urls.length > 0">
+                <strong>Employee login pages</strong>
+                <table class="table table-condensed table-striped">
+                    <thead><tr><th>URL</th><th class="text-right">Machines</th></tr></thead>
+                    <tbody><tr ng-repeat="u in content.employee_urls">
+                        <td style="word-break:break-all;">{{u.url}}</td><td class="text-right">{{u.machines}}</td>
+                    </tr></tbody>
+                </table>
+            </div>
+
+            <div ng-if="content.user_urls.length > 0">
+                <strong>User login pages</strong>
+                <table class="table table-condensed table-striped">
+                    <thead><tr><th>URL</th><th class="text-right">Machines</th></tr></thead>
+                    <tbody><tr ng-repeat="u in content.user_urls">
+                        <td style="word-break:break-all;">{{u.url}}</td><td class="text-right">{{u.machines}}</td>
+                    </tr></tbody>
+                </table>
+            </div>
+
+            <div ng-if="content.third_party_domains.length > 0">
+                <strong>Third-party services</strong>
+                <table class="table table-condensed table-striped">
+                    <thead><tr><th>Domain</th><th class="text-right">Machines</th></tr></thead>
+                    <tbody><tr ng-repeat="d in content.third_party_domains">
+                        <td>{{d.domain}}</td><td class="text-right">{{d.machines}}</td>
+                    </tr></tbody>
+                </table>
+            </div>
+
+            <div ng-if="content.subdomains.length > 0">
+                <strong>Subdomains seen ({{content.subdomains.length}})</strong><br>
+                <span class="label label-default" style="margin:2px;display:inline-block;" ng-repeat="s in content.subdomains track by $index">{{s}}</span>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div class="panel panel-danger" ng-if="!success">
+    <div class="panel-heading">VantaPrism Report <b>Error</b></div>
+    <div class="panel-body">{{content.errorMessage}}</div>
+</div>
