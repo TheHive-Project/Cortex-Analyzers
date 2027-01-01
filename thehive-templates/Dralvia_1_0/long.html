@@ -1,0 +1,44 @@
+<!-- Success -->
+<div class="panel panel-info" ng-if="success">
+    <div class="panel-heading">
+        Dralvia phishing assessment of <strong>{{(artifact.data || artifact.attachment.name) | fang}}</strong>
+    </div>
+    <div class="panel-body">
+        <table class="table table-hover">
+            <tr><th>Verdict</th><td>{{content.risk_level}}</td></tr>
+            <tr><th>Score</th><td>{{content.score}} / 100</td></tr>
+            <tr ng-if="content.final_url"><th>Final URL</th><td>{{content.final_url | fang}}</td></tr>
+            <tr ng-if="content.redirect_url"><th>Redirect URL</th><td>{{content.redirect_url | fang}}</td></tr>
+        </table>
+        <div ng-if="content.flag_details && content.flag_details.length">
+            <h4>Flags</h4>
+            <table class="table table-hover">
+                <tr><th>Flag</th><th>Severity</th></tr>
+                <tr ng-repeat="f in content.flag_details">
+                    <td>{{f.flag}}</td>
+                    <td>{{f.severity}}</td>
+                </tr>
+            </table>
+        </div>
+        <div ng-if="(!content.flag_details || !content.flag_details.length) && content.flags && content.flags.length">
+            <h4>Flags</h4>
+            <ul>
+                <li ng-repeat="f in content.flags">{{f}}</li>
+            </ul>
+        </div>
+        <p ng-if="content.flags && !content.flags.length">No flags were returned for this URL.</p>
+    </div>
+</div>
+
+<!-- General error -->
+<div class="panel panel-danger" ng-if="!success">
+    <div class="panel-heading">
+        <strong>{{ (artifact.data || artifact.attachment.name) | fang }}</strong>
+    </div>
+    <div class="panel-body">
+        <dl class="dl-horizontal" ng-if="content.errorMessage">
+            <dt><i class="fa fa-warning"></i> Dralvia:</dt>
+            <dd class="wrap">{{ content.errorMessage }}</dd>
+        </dl>
+    </div>
+</div>
