@@ -1,0 +1,30 @@
+{
+  "name": "Dralvia",
+  "version": "1.0",
+  "author": "Haroon Arshad",
+  "url": "https://github.com/HaroonArshad-53/Cortex-Analyzers",
+  "license": "AGPL-V3",
+  "description": "Phishing assessment of a single URL with Dralvia. Active check: the URL is sent to Dralvia and may be visited by its scanner. A workspace API key is required. Timeouts, exhausted quota and unfinished scans fail the job explicitly instead of looking clean.",
+  "dataTypeList": ["url"],
+  "baseConfig": "Dralvia",
+  "command": "Dralvia/dralvia_analyzer.py",
+  "config": {
+    "check_tlp": true,
+    "max_tlp": 2,
+    "check_pap": true,
+    "max_pap": 1
+  },
+  "configurationItems": [
+    {
+      "name": "key",
+      "description": "Dralvia workspace API key (create one at dralvia.tech, API Keys page)",
+      "type": "string",
+      "multi": false,
+      "required": true
+    }
+  ],
+  "registration_required": true,
+  "subscription_required": false,
+  "free_subscription": true,
+  "service_homepage": "https://dralvia.tech"
+}
