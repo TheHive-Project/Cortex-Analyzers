@@ -1,0 +1,42 @@
+{
+  "name": "Whatoblock_IPLookup",
+  "version": "1.0",
+  "author": "whatoblock",
+  "url": "https://github.com/TheHive-Project/Cortex-Analyzers",
+  "license": "APLv2",
+  "description": "Get the verdict, score, reasons and evidence for an IP address from the whatoblock IP Intelligence API.",
+  "dataTypeList": ["ip"],
+  "command": "Whatoblock/whatoblock_analyzer.py",
+  "baseConfig": "Whatoblock",
+  "config": {
+    "check_tlp": true,
+    "max_tlp": 2,
+    "check_pap": true,
+    "max_pap": 2,
+    "auto_extract": false
+  },
+  "configurationItems": [
+    {
+      "name": "key",
+      "description": "whatoblock API key, from your profile on whatoblock.com",
+      "type": "string",
+      "multi": false,
+      "required": true
+    }
+  ],
+  "registration_required": true,
+  "subscription_required": true,
+  "free_subscription": true,
+  "integration_type": "external_api",
+  "service_homepage": "https://whatoblock.com",
+  "service_logo": {
+    "path": "assets/whatoblock-logo.png",
+    "caption": "logo"
+  },
+  "screenshots": [
+    {
+      "path": "assets/whatoblock-long-report.png",
+      "caption": "Whatoblock_IPLookup long report with a sample answer"
+    }
+  ]
+}
